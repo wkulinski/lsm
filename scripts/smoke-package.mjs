@@ -61,6 +61,10 @@ function packArchive(destination) {
 function createSourceRepository(sourceDir) {
     fs.mkdirSync(sourceDir, { recursive: true });
     fs.cpSync(path.join(exampleDir, 'skill-source'), path.join(sourceDir, 'examples', 'skill-source'), { recursive: true });
+    // Exercise a lock produced by sync where SKILL.md is also a shared file.
+    const skillDefinition = path.join(sourceDir, 'examples/skill-source/skills/hello-lsm/SKILL.md');
+    fs.writeFileSync(skillDefinition, fs.readFileSync(skillDefinition, 'utf8')
+        .replace(/^shared_files:(\r?\n)/m, '$&  - hello-lsm/SKILL.md$1'));
     fs.writeFileSync(path.join(sourceDir, 'examples/skill-source/skills/hello-lsm/obsolete.txt'), 'Only installation A owns this file.\n');
     git(sourceDir, ['init']);
     git(sourceDir, ['symbolic-ref', 'HEAD', 'refs/heads/master']);
@@ -171,11 +175,17 @@ function checkExampleInstall(wrapper, workDir, env) {
     assert.ok(fs.existsSync(lockPath), 'skills.lock.json was not written');
     assert.equal(
         fs.readFileSync(skill, 'utf8'),
-        fs.readFileSync(path.join(exampleDir, 'skill-source', 'skills', 'hello-lsm', 'SKILL.md'), 'utf8'),
+        fs.readFileSync(path.join(workDir, 'source/examples/skill-source/skills/hello-lsm/SKILL.md'), 'utf8'),
     );
     step('sync --update installs the example skill and its shared file');
 
     const lockBefore = fs.readFileSync(lockPath, 'utf8');
+    const source = JSON.parse(lockBefore).sources[exampleSourceUrl];
+    const lockedSkill = source.skillEntries.find(entry => entry.name === 'hello-lsm');
+    assert.ok(lockedSkill?.hash.files.some(file => file.path === 'SKILL.md'), 'SKILL.md is missing from the locked skill tree');
+    const definitionPath = `${lockedSkill.sourcePath}/SKILL.md`;
+    assert.ok(source.sharedEntries.some(entry => entry.sourcePath === definitionPath && entry.owners.includes('skill:hello-lsm')),
+        'SKILL.md is missing from the shared files owned by hello-lsm');
     runChecked(process.execPath, [wrapper, 'sync'], { cwd: workspace, env, stdio: ['ignore', 'pipe', 'pipe'] });
     assert.equal(fs.readFileSync(lockPath, 'utf8'), lockBefore, 'locked sync changed skills.lock.json');
     step('locked sync leaves skills.lock.json unchanged');

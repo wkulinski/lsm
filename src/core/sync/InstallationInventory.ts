@@ -62,13 +62,25 @@ export default class InstallationInventory {
             installationPath(file.path);
             const existing = files.get(file.path);
             if (existing) {
-                if (existing.kind !== 'shared' || file.kind !== 'shared' || existing.sha256 !== file.sha256
-                    || existing.executable !== file.executable
+                const sharedPair = existing.kind === 'shared' && file.kind === 'shared';
+                const skillSharedPair = (existing.kind === 'skill' && file.kind === 'shared')
+                    || (existing.kind === 'shared' && file.kind === 'skill');
+                const sameOrigin = InstallationInventory.serializeFiles(existing.sources) === InstallationInventory.serializeFiles(file.sources);
+                if ((!sharedPair && !skillSharedPair) || existing.sha256 !== file.sha256
+                    || (existing.executable !== null && file.executable !== null && existing.executable !== file.executable)
+                    || (skillSharedPair && !sameOrigin)
                     || existing.sources.some(previous => file.sources.some(current => previous.source !== current.source))) {
                     throw new InstallationError({ code: 'ownership-conflict', path: file.path, message: 'Incompatible installation owners.' });
                 }
                 const sources = new Map([...existing.sources, ...file.sources].map(entry => [JSON.stringify(entry), entry]));
-                files.set(file.path, { ...existing, owners: [...new Set([...existing.owners, ...file.owners])].sort(), sources: [...sources.values()] });
+                files.set(file.path, {
+                    ...existing,
+                    // A shared SKILL.md must still anchor tree validation and unmanaged-file discovery.
+                    kind: skillSharedPair ? 'skill' : existing.kind,
+                    executable: existing.executable ?? file.executable,
+                    owners: [...new Set([...existing.owners, ...file.owners])].sort(),
+                    sources: [...sources.values()],
+                });
                 return;
             }
             files.set(file.path, file);
