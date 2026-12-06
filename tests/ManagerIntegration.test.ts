@@ -67,6 +67,21 @@ describe('manager integration', () => {
                 sourcePath: '.agents/skills/example',
                 sharedFiles: ['.agents/skills/shared/config.json'],
             }]);
+
+            // Inspection must work after the only source repository is gone.
+            fs.rmSync(sourceDir, { recursive: true, force: true });
+            vi.spyOn(SourceResolver.prototype, 'resolve').mockImplementation(() => {
+                throw new Error('Source unavailable');
+            });
+            const git = vi.spyOn(GitRunner.prototype, 'run').mockImplementation(() => {
+                throw new Error('Source commands forbidden');
+            });
+            const beforeLock = fs.readFileSync(path.join(workspaceDir, 'skills.lock.json'), 'utf8');
+            const beforeSkill = fs.readFileSync(path.join(workspaceDir, '.agents/skills/example/SKILL.md'), 'utf8');
+            expect(await createManager({ cwd: workspaceDir }).runCheckInstallation()).toMatchObject({ status: 'compliant', exitCode: 0, errors: [] });
+            expect(git).not.toHaveBeenCalled();
+            expect(fs.readFileSync(path.join(workspaceDir, 'skills.lock.json'), 'utf8')).toBe(beforeLock);
+            expect(fs.readFileSync(path.join(workspaceDir, '.agents/skills/example/SKILL.md'), 'utf8')).toBe(beforeSkill);
         }
         finally {
             fs.rmSync(root, { recursive: true, force: true });
@@ -131,6 +146,12 @@ describe('manager integration', () => {
                 lockWritten: false,
                 preflight: { conflicts: [] },
             });
+            expect(fs.readFileSync(localSkillPath, 'utf8')).not.toBe(updatedSkill);
+            expect(fs.readFileSync(lockPath, 'utf8')).toBe(initialLock);
+
+            await expect(manager.runRestoreInstallation()).resolves.toMatchObject({ status: 'completed', changes: [], baselineWritten: true });
+            fs.unlinkSync(localSkillPath);
+            await expect(manager.runRestoreInstallation()).resolves.toMatchObject({ status: 'completed', recoveryPending: false });
             expect(fs.readFileSync(localSkillPath, 'utf8')).not.toBe(updatedSkill);
             expect(fs.readFileSync(lockPath, 'utf8')).toBe(initialLock);
 

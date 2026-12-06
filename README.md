@@ -109,8 +109,9 @@ agents and their directories.
   trust, prefer a ref you control, and review the diff of installed files and
   the lock before committing an update.
 - **Local edits are protected.** LSM lists overwrite/delete conflicts and
-  requires confirmation or `--force` to proceed. Save edits you want to keep
-  first.
+  the CLI requires confirmation or `--force` to proceed. The strict library
+  restoration API blocks all managed writes on known conflicts and preserves
+  unmanaged extras. Save edits you want to keep first.
 - **LSM deletes only what it installed.** Files it did not install are left
   alone; an unmanaged directory that is in the way is reported as a conflict.
   Replacing it requires confirmation or `--force`, and its contents are lost.
@@ -127,6 +128,7 @@ agents and their directories.
 |---|---|
 | [Usage guide](docs/usage.md) | Set up alone or as a team, update, handle local edits, publish. |
 | [Configuration reference](docs/configuration.md) | Look up manifest fields, sources, agents, lock format, writing a skill. |
+| [Programmatic API](docs/programmatic-api.md) | Inspect and safely restore a locked installation, migrate evidence and recover interruptions. |
 | [Troubleshooting](docs/troubleshooting.md) | Find an error message and the safe next step. |
 | [Example source](examples/README.md) | See the demo skill used above. |
 | [Contributing](CONTRIBUTING.md) | Report a bug, propose a change, run the checks. |
@@ -145,6 +147,15 @@ const result = await manager.runSync({ update: true });
 ```
 
 `createManager` also accepts `manifestPath` and `lockPath`.
+
+`manager.runCheckInstallation()` inspects existing configuration locally without
+writes or source access. `manager.runRestoreInstallation()` repairs missing or
+proven older files against the existing lock and records verified installation
+evidence below `var/lsm/installation-state`. First-use migration can supply parsed
+historical lock contents through `{ previousLock }`; stored evidence takes
+precedence and rejects an additional candidate. See the [API guide](docs/programmatic-api.md)
+for executable examples, result codes, conflict protection and recovery. These
+library methods are additive; existing CLI sync and update policies remain.
 
 ## Status and compatibility
 

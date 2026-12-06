@@ -246,6 +246,7 @@ commit. It makes later installs reproducible.
 | `schemaVersion` | `5` or `6`. |
 | `generatedAt` | Time of the last write. |
 | `agents`, `subagents` | The selections that were installed. |
+| `sources.<source>.subagentMode` | Optional v6 subagent selection provenance: `all` or `explicit`. A selection of none is `explicit` with an empty `subagentEntries` list. |
 | `sources.<source>.resolved` | Requested ref, resolved ref, `resolvedCommit`, subpath and time. |
 | `sources.<source>.skillEntries` | Per skill: `name`, `sourcePath`, `sharedFiles` and content hashes (`treeSha256` plus per-file hashes). |
 | `sources.<source>.sharedEntries` | Per shared file: source and target path, hash, executable bit, owners (v6). |
@@ -257,11 +258,58 @@ manifest that uses subagents requires version 6, which `sync --update` writes
 after a successful run. Any other `schemaVersion` fails with
 `unsupported schemaVersion=…; expected 5 or 6`.
 
+A successful `sync --update` records `subagentMode` from source discovery. This
+is an additive field in v6, not a new lock version. Existing v5/v6 locks without
+it remain readable; LSM does not infer a historical mode from their entries or
+the current manifest. Locked `sync` leaves the lock unchanged.
+
+Read-only installation inspection accepts `subagents: true` when the lock
+records `subagentMode: "all"`, and rejects recorded mode changes offline. An
+older v6 lock without this field cannot prove an all-subagents selection and
+returns `selection-unverifiable`. Run an explicit `lsm sync --update` to record
+the mode after discovery; this may also advance source refs, so review the lock
+diff. Inspection never performs that update or rewrites the lock for you.
+
 Hashes let LSM detect local edits to managed files.
+
+## Local installation evidence
+
+The strict [installation APIs](programmatic-api.md) use the current local lock
+as the sole desired-content authority. LSM-owned records under
+`var/lsm/installation-state/<configuration-identity>.json` preserve the last
+verified installation for the resolved manifest/lock pair, identified by paths
+relative to the project root. Moving the project together with its configuration
+and state preserves the baseline and pending identity. Records contain format
+version 1, raw lock provenance, the validated file inventory, explicit unknown
+executable expectations and an operation UUID. Keep this local directory out of
+Git and retain it between controlled starts. Removing it loses historical proof
+and may require first-use migration again; it is not a cache to clear on every
+startup.
+
+Inspection never creates baseline. Explicit restoration bootstraps matching
+files without source access. Existing older files need stored evidence or parsed
+`previousLock` contents validated against actual files. With stored state,
+supplying `previousLock` returns `previous-lock-with-baseline`; corrupt state
+cannot be bypassed with a candidate. The consumer does not edit these records or
+maintain a list of accepted conflicts.
+
+Skill hashes and v5 shared hashes record content only. Their executable
+expectations remain unknown throughout migration; an existing executable v5
+shared file is eligible based on content. V6 shared/subagent/plugin hashes
+record executable state. Optional v6 `subagentMode` is separate selection
+provenance and does not add executable expectations to legacy entries.
+
+A sibling `<configuration-identity>.pending.json` holds durable recovery intent.
+LSM publishes it before managed writes, verifies all target files and agreed
+removals, then atomically replaces baseline as the commit point. Pending/staged
+material after a failure must be retained for guarded retry. Callers serialize
+one active installation workflow; independent overlapping configurations are
+outside this contract. See [interruption and cleanup](programmatic-api.md#interruption-and-cleanup).
 
 ## Upgrading older files
 
-LSM does not migrate files automatically; update them by hand:
+LSM does not migrate configuration schemas automatically; update them by hand.
+Installation-evidence migration is described in the [API guide](programmatic-api.md#first-use-after-upgrading-an-older-lsm):
 
 | Change | What to do |
 |---|---|

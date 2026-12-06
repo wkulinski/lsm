@@ -22,6 +22,7 @@ export function lockSourcesFromDiscovered(
             source,
             {
                 mode: meta.mode,
+                ...(meta.subagentMode ? { subagentMode: meta.subagentMode === 'none' ? 'explicit' : meta.subagentMode } : {}),
                 listedAt: meta.listedAt,
                 skillEntries: meta.skillEntries.map((entry: SkillEntry) => ({
                     name: entry.name,

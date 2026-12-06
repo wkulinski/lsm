@@ -61,6 +61,7 @@ function packArchive(destination) {
 function createSourceRepository(sourceDir) {
     fs.mkdirSync(sourceDir, { recursive: true });
     fs.cpSync(path.join(exampleDir, 'skill-source'), path.join(sourceDir, 'examples', 'skill-source'), { recursive: true });
+    fs.writeFileSync(path.join(sourceDir, 'examples/skill-source/skills/hello-lsm/obsolete.txt'), 'Only installation A owns this file.\n');
     git(sourceDir, ['init']);
     git(sourceDir, ['symbolic-ref', 'HEAD', 'refs/heads/master']);
     git(sourceDir, ['add', '.']);
@@ -106,8 +107,42 @@ function checkInstalledPackage(projectDir, archiveVersion) {
         "import { createManager } from '@wkulinski/lsm'; if (typeof createManager !== 'function') { throw new Error('createManager is not a function'); }",
     ], { cwd: projectDir });
     step('createManager() is importable from the package entry point');
+    checkDeclarations(projectDir, packageDir);
 
     return wrapper;
+}
+
+function checkDeclarations(projectDir, packageDir) {
+    const declarations = fs.readFileSync(path.join(packageDir, 'dist/index.d.mts'), 'utf8');
+    const exports = ['InstallationCheckResult', 'InstallationRestoreResult', 'InstallationOptions', 'InstallationChange', 'InstallationDiagnostic', 'InstallationPathResult', 'InstallationPathState'];
+    for (const name of exports) {
+        assert.match(declarations, new RegExp(`export \\{[^}]*\\b${name}\\b[^}]*\\}`, 's'), `Missing declaration export: ${name}`);
+    }
+    const compiler = path.join(repositoryRoot, 'node_modules/typescript/bin/tsc');
+    if (!fs.existsSync(compiler)) {
+        step('public type exports are present; consumer compilation runs when checkout dev dependencies are installed');
+        return;
+    }
+    const contract = path.join(projectDir, 'contract.mts');
+    fs.writeFileSync(contract, `
+import { createManager, type InstallationCheckResult, type InstallationRestoreResult,
+    type InstallationOptions, type InstallationChange, type InstallationDiagnostic,
+    type InstallationPathResult, type InstallationPathState } from '@wkulinski/lsm';
+const options: InstallationOptions = {};
+const check: InstallationCheckResult = await createManager().runCheckInstallation(options);
+const restored: InstallationRestoreResult = await createManager().runRestoreInstallation(options);
+const change: InstallationChange = { path: 'example', action: 'write' };
+const diagnostic: InstallationDiagnostic = { code: 'concurrent-change', message: 'Retry inspection.' };
+const state: InstallationPathState = 'missing';
+const file: InstallationPathResult = { path: 'example', state, reason: 'Missing file.', owners: [] };
+if (restored.status === 'completed') { const success: 0 = restored.exitCode; void success; }
+if (check.status === 'compliant') { const success: 0 = check.exitCode; void success; }
+void [change, diagnostic, file];
+// @ts-expect-error Safe restoration has no conflict-approval option.
+await createManager().runRestoreInstallation({ force: true });
+`);
+    runChecked(process.execPath, [compiler, '--noEmit', '--strict', '--module', 'nodenext', '--target', 'es2022', '--types', 'node', '--typeRoots', path.join(repositoryRoot, 'node_modules/@types'), contract], { cwd: projectDir });
+    step('installed archive types compile in a consumer, including discriminated results');
 }
 
 function checkTemplates(wrapper, workDir, env) {
@@ -144,6 +179,74 @@ function checkExampleInstall(wrapper, workDir, env) {
     runChecked(process.execPath, [wrapper, 'sync'], { cwd: workspace, env, stdio: ['ignore', 'pipe', 'pipe'] });
     assert.equal(fs.readFileSync(lockPath, 'utf8'), lockBefore, 'locked sync changed skills.lock.json');
     step('locked sync leaves skills.lock.json unchanged');
+    return workspace;
+}
+
+function checkInstallationApi(projectDir, wrapper, workDir, workspace, sourceDir, env) {
+    const script = path.join(projectDir, 'installation-contract.mjs');
+    fs.writeFileSync(script, `
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createManager } from '@wkulinski/lsm';
+const [cwd, phase] = process.argv.slice(2);
+const manager = createManager({ cwd });
+const skill = path.join(cwd, '.agents/skills/hello-lsm/SKILL.md');
+const shared = path.join(cwd, '.agents/skills/_shared/hello-lsm.txt');
+const lock = path.join(cwd, 'skills.lock.json');
+const manifest = path.join(cwd, 'skills.json');
+const before = [fs.readFileSync(manifest, 'utf8'), fs.readFileSync(lock, 'utf8')];
+if (phase === 'bootstrap') {
+    assert.equal(fs.existsSync(path.join(cwd, 'var')), false);
+    assert.equal((await manager.runCheckInstallation()).status, 'compliant');
+    assert.equal(fs.existsSync(path.join(cwd, 'var')), false, 'inspection wrote state');
+    const bootstrapped = await manager.runRestoreInstallation();
+    assert.equal(bootstrapped.status, 'completed');
+    assert.equal(bootstrapped.baselineWritten, true);
+    assert.deepEqual(bootstrapped.changes, []);
+} else {
+    assert.equal((await manager.runCheckInstallation()).status, 'repairable');
+    const restored = await manager.runRestoreInstallation();
+    assert.equal(restored.status, 'completed', JSON.stringify(restored));
+    assert.equal(restored.baselineOrigin, 'stored');
+    assert.equal(restored.recoveryPending, false);
+    assert.equal(fs.existsSync(path.join(cwd, '.agents/skills/hello-lsm/obsolete.txt')), false);
+    const content = fs.readFileSync(skill, 'utf8');
+    assert.match(content, /Installation B/);
+    const sharedContent = fs.readFileSync(shared, 'utf8');
+    fs.unlinkSync(skill);
+    fs.unlinkSync(shared);
+    assert.equal((await manager.runRestoreInstallation()).status, 'completed');
+    assert.equal(fs.readFileSync(skill, 'utf8'), content);
+    assert.equal(fs.readFileSync(shared, 'utf8'), sharedContent);
+    fs.writeFileSync(skill, 'Protected local edit');
+    fs.unlinkSync(shared);
+    const blocked = await manager.runRestoreInstallation();
+    assert.equal(blocked.status, 'conflict');
+    assert.deepEqual(blocked.changes, []);
+    assert.equal(fs.readFileSync(skill, 'utf8'), 'Protected local edit');
+    assert.equal(fs.existsSync(shared), false, 'mixed conflict performed a managed write');
+    assert.equal(fs.readFileSync(path.join(cwd, '.agents/skills/hello-lsm/local.txt'), 'utf8'), 'Unmanaged extra');
+}
+assert.deepEqual([fs.readFileSync(manifest, 'utf8'), fs.readFileSync(lock, 'utf8')], before);
+`);
+    // Removing Git from PATH proves that aligned check/bootstrap need no source calls.
+    runChecked(process.execPath, [script, workspace, 'bootstrap'], { cwd: projectDir, env: { ...env, PATH: path.join(workDir, 'no-git') } });
+    step('packed API inspects offline without writes and explicitly establishes baseline');
+    const sourceSkill = path.join(sourceDir, 'examples/skill-source/skills/hello-lsm/SKILL.md');
+    fs.appendFileSync(sourceSkill, '\nInstallation B\n');
+    fs.writeFileSync(path.join(sourceDir, 'examples/skill-source/skills/_shared/hello-lsm.txt'), 'Shared installation B\n');
+    fs.unlinkSync(path.join(sourceDir, 'examples/skill-source/skills/hello-lsm/obsolete.txt'));
+    git(sourceDir, ['add', '.']);
+    git(sourceDir, ['-c', 'user.name=LSM Smoke', '-c', 'user.email=smoke@example.invalid', 'commit', '-m', 'installation B']);
+    const reference = path.join(workDir, 'reference-b');
+    fs.mkdirSync(reference);
+    fs.copyFileSync(path.join(workspace, 'skills.json'), path.join(reference, 'skills.json'));
+    runChecked(process.execPath, [wrapper, 'sync', '--update'], { cwd: reference, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    fs.copyFileSync(path.join(reference, 'skills.lock.json'), path.join(workspace, 'skills.lock.json'));
+    fs.writeFileSync(path.join(workspace, '.agents/skills/hello-lsm/local.txt'), 'Unmanaged extra');
+    runChecked(process.execPath, [script, workspace, 'restore'], { cwd: projectDir, env });
+    step('packed API restores proven A to B, repairs deletions and preserves edits/extras without lock updates');
 }
 
 function main() {
@@ -169,7 +272,8 @@ function main() {
         const installed = JSON.parse(fs.readFileSync(path.join(projectDir, 'node_modules', '@wkulinski', 'lsm', 'package.json'), 'utf8'));
         const wrapper = checkInstalledPackage(projectDir, installed.version);
         checkTemplates(wrapper, workDir, env);
-        checkExampleInstall(wrapper, workDir, env);
+        const workspace = checkExampleInstall(wrapper, workDir, env);
+        checkInstallationApi(projectDir, wrapper, workDir, workspace, sourceDir, env);
         step('package check passed');
     }
     finally {

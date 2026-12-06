@@ -8,7 +8,7 @@ start with [CONTRIBUTING.md](../CONTRIBUTING.md).
 | Area | Commitment |
 |---|---|
 | Node.js | `engines` declares `>=20`. This is kept; raising it is a deliberate, announced change. |
-| Verified environment | CI installs the packaged archive and checks it on Ubuntu with Node.js 20.0.0, 22 and 24. |
+| CI package matrix | Repository workflows target Ubuntu with Node.js 20.0.0, 22 and 24. A local run verifies only its actual Node/OS; confirm each CI result separately. |
 | Other systems | macOS, Windows and other Linux distributions are **unverified**, not known to be broken. Reports and fixes are welcome. |
 | Versioning | The package is on `0.x`. Commands and file formats may change between minor versions. |
 | Support | Only the latest release gets fixes. There are no parallel maintenance lines and no response-time commitments. |
@@ -27,6 +27,23 @@ explicit message instead.
 Run the checks listed in [CONTRIBUTING.md](../CONTRIBUTING.md#checks-to-run).
 CI runs them on pull requests and on pushes to `main`, `master` and `dev`;
 confirm they passed before merging.
+
+The archive smoke test imports the installed package, exercises offline
+inspection/bootstrap and proven A-to-B restoration through the public API, and
+checks missing-file repair, protected edits, unmanaged extras and unchanged
+configuration. It uses local Git URL routing with the real preflight. Exported
+declarations are inspected on every supported smoke host. When checkout dev
+dependencies exist, it also compiles a TypeScript consumer against the installed
+archive, including result narrowing and rejection of a force option.
+
+For locked-installation restoration, release notes must explain the additive
+APIs, local `var/lsm/installation-state` evidence, first-use candidate migration,
+the baseline commit point and recovery/serialization limits. Link the
+[programmatic guide](programmatic-api.md) rather than suggesting automatic
+conflict approval. Keep the actual candidate version from package metadata,
+archive SHA-256, commands/results and actual local Node/OS in the delivery record.
+Name failed or unexecuted checks explicitly; local package success does not prove
+CI, an npm release or adoption by another repository.
 
 ## Releasing
 

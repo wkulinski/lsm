@@ -5,6 +5,7 @@ import { hasExecutableBit } from '../filesystem/FilePermissions';
 import { hasSymlinkInPath, isPathInside } from '../filesystem/PathUtils';
 import Hashing from '../shared/Hashing';
 import ManagedFileJournal from './ManagedFileJournal';
+import ManagedFileTransaction, { type GuardedFilePlan, type GuardedFileWrite, type ManagedFileObservation } from './ManagedFileTransaction';
 import type { ManagedFileHash } from '../types';
 
 export interface ManagedFileDeclaration {
@@ -178,6 +179,14 @@ export default class ManagedFileSynchronizer {
 
     public apply(plan: ManagedFilePlan): void {
         this.journal.apply({ writes: plan.files, removals: plan.removals });
+    }
+
+    public planGuarded(files: GuardedFileWrite[], removals: string[], evidence?: ReadonlyMap<string, ManagedFileObservation>): GuardedFilePlan {
+        return ManagedFileTransaction.plan(this.root, files, removals, evidence);
+    }
+
+    public beginGuarded(stagingDirectory: string, operationId: string): ManagedFileTransaction {
+        return this.journal.beginGuarded(stagingDirectory, operationId);
     }
 
     public synchronize(input: Parameters<ManagedFileSynchronizer['plan']>[0]): ManagedFilePlan {

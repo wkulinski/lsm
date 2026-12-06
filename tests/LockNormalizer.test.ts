@@ -61,8 +61,8 @@ describe('LockNormalizer', () => {
                             hash: {
                                 treeSha256: 'tree',
                                 files: [
-                                    { path: 'a.txt', sha256: 'sha-a' },
                                     { path: 'b.txt', sha256: 'sha-b' },
+                                    { path: 'a.txt', sha256: 'sha-a' },
                                 ],
                             },
                         },

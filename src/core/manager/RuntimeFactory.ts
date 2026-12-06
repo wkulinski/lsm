@@ -8,6 +8,11 @@ import { resolveLockPath, resolveManifestPath } from './configPaths';
 import ManifestStore from '../manifest/ManifestStore';
 import PublishAdapter from '../publish/PublishAdapter';
 import SyncAdapter from '../sync/SyncAdapter';
+import InstallationInventory from '../sync/InstallationInventory';
+import InstallationStateStore from '../sync/InstallationStateStore';
+import InstallationError, { installationDiagnostic } from '../sync/InstallationError';
+import type { InstallationRuntime } from '../sync/InstallationRestoreService';
+import type { InstallationCheckResult } from '../types/installation';
 import type {
     ManagerOptions,
     ManagerRuntime,
@@ -33,6 +38,29 @@ export default class RuntimeFactory {
         }
 
         return this.createExecutionRuntime(manifestRuntimeResult);
+    }
+
+    /** Unlike legacy initialization, this path never calls ensureFiles or builds source adapters. */
+    public readExistingInstallation(): InstallationRuntime & { inventory: InstallationInventory } | InstallationCheckResult {
+        let recoveryPending: boolean | null = null;
+        try {
+            const root = path.resolve(this.options.cwd ?? process.cwd());
+            const manifestStore = new ManifestStore({
+                manifestPath: resolveManifestPath(root, this.options.manifestPath),
+                lockPath: resolveLockPath(root, this.options.lockPath),
+            });
+            const store = new InstallationStateStore({ root, manifestPath: manifestStore.manifestPath, lockPath: manifestStore.lockPath });
+            recoveryPending = store.hasPending();
+            const configurationHashes = store.configurationHashes();
+            const { rawLock } = manifestStore.loadInstallation();
+            if (JSON.stringify(configurationHashes) !== JSON.stringify(store.configurationHashes())) {
+                throw new InstallationError({ code: 'concurrent-change', message: 'Installation configuration changed while loading.' });
+            }
+            return { root, inventory: store.validateLock(rawLock), rawLock, store, configurationHashes };
+        }
+        catch (error) {
+            return { status: 'error', exitCode: 1, paths: [], errors: [installationDiagnostic(error)], recoveryPending };
+        }
     }
 
     public createManifestRuntime(): ManifestRuntime | ManagerTemplatesCreatedResult | ManagerErrorResult {

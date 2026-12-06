@@ -7,6 +7,38 @@ import RuntimeFactory from '../src/core/manager/RuntimeFactory';
 import { createTempDir, readJson, writeJson } from './helpers';
 
 describe('RuntimeFactory', () => {
+    test('read-existing never creates missing manifest or lock templates', () => {
+        const tempDir = createTempDir();
+        try {
+            const factory = new RuntimeFactory({ options: { cwd: tempDir } });
+            expect(factory.readExistingInstallation()).toMatchObject({ status: 'error', paths: [] });
+            expect(fs.readdirSync(tempDir)).toEqual([]);
+            writeJson(path.join(tempDir, 'skills.json'), { schemaVersion: 2, agents: ['codex'], sources: [] });
+            expect(factory.readExistingInstallation()).toMatchObject({ status: 'error' });
+            expect(fs.readdirSync(tempDir)).toEqual(['skills.json']);
+        }
+        finally {
+            fs.rmSync(tempDir, { recursive: true, force: true });
+        }
+    });
+
+    test('read-existing uses custom paths and returns no execution adapters', () => {
+        const tempDir = createTempDir();
+        try {
+            writeJson(path.join(tempDir, 'manifest.json'), { schemaVersion: 2, agents: ['codex'], sources: [] });
+            writeJson(path.join(tempDir, 'lock.json'), { schemaVersion: 6, agents: ['codex'], subagents: [], sources: {} });
+            const result = new RuntimeFactory({ options: { cwd: tempDir, manifestPath: 'manifest.json', lockPath: 'lock.json' } }).readExistingInstallation();
+            expect(result).not.toHaveProperty('status');
+            expect(result).not.toHaveProperty('backend');
+            expect(result).not.toHaveProperty('sync');
+            expect(result).not.toHaveProperty('publisher');
+            expect(result).toMatchObject({ root: tempDir, inventory: { files: [] } });
+        }
+        finally {
+            fs.rmSync(tempDir, { recursive: true, force: true });
+        }
+    });
+
     test('creates default manifest and lock templates when config files are missing', () => {
         const tempDir = createTempDir();
 

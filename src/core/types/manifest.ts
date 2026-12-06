@@ -75,6 +75,8 @@ export interface ResolvedSourceMeta {
 
 export interface LockSourceMeta {
     mode: string;
+    /** Absent in older locks; never infer historical selection mode from entries. */
+    subagentMode?: 'all' | 'explicit';
     listedAt: string | null;
     skillEntries: SkillEntry[];
     sharedFileHashes?: FileHashEntry[];

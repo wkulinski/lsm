@@ -59,7 +59,7 @@ export default class SyncPreflightSkillConflicts {
         if (!currentHash) {
             return;
         }
-        if (targetHash?.treeSha256 === currentHash.treeSha256) {
+        if (Hashing.matchesDirectoryHash(currentHash, targetHash)) {
             return;
         }
         if (!baselineHash) {
@@ -73,7 +73,7 @@ export default class SyncPreflightSkillConflicts {
             });
             return;
         }
-        if (currentHash.treeSha256 === baselineHash.treeSha256) {
+        if (Hashing.matchesDirectoryHash(currentHash, baselineHash)) {
             return;
         }
 

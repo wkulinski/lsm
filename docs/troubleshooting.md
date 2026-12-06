@@ -7,6 +7,7 @@ Commands are described in the [Usage guide](usage.md); formats in the
 
 | You see | Section |
 |---|---|
+| Installation API returns `conflict`, `partial`, `recovery-required` or `cleanup-failed` | [Safe installation API](#safe-installation-api) |
 | `Lock is empty` / `Locked … does not match skills.json` / `…unexpected commit` | [Lock problems](#lock-problems) |
 | `Standard sync cannot continue because local changes were detected` | [Conflicts](#conflicts) |
 | `Requested skills were not found in the source` | [Skill not found](#skill-not-found) |
@@ -15,6 +16,31 @@ Commands are described in the [Usage guide](usage.md); formats in the
 | `Delete operations were planned but --confirm-deletes was not provided` | [Planned deletions](#planned-deletions) |
 | `gh CLI is not available…` / publish fails | [Publish problems](#publish-problems) |
 | `"skills.json": "schemaVersion" must be 2` and other manifest errors | [Manifest errors](#manifest-errors) |
+
+## Safe installation API
+
+The [programmatic guide](programmatic-api.md) lists all exact status, path-state
+and diagnostic codes with runnable examples. Existing CLI advice below applies
+to legacy `sync`/`publish`; automatic safe restoration accepts no force or
+approval policy and always retains the existing target lock.
+
+| Result | Meaning and recovery |
+|---|---|
+| `conflict` with `unproven` files | Historical evidence is absent. Supply genuine parsed prior-lock contents once, or back up edits and reconcile files to target before bootstrap. |
+| `invalid-previous-lock` | Candidate contents do not prove actual files. Preserve edits and identify the correct historical evidence. |
+| `previous-lock-with-baseline` | Stored evidence exists. Omit the candidate; do not delete baseline to make another candidate acceptable. |
+| `invalid-installation-state` / `unsupported-installation-state` | Preserve metadata and reconcile explicitly with a compatible LSM. Candidates cannot bypass corrupt or unsupported state. |
+| `source-error` | Restore access to the exact locked commit and retry. A matching bootstrap needs no sources; recovery of missing bytes can need them. |
+| `concurrent-change` | Serialize starts, preserve intervening edits and inspect again. Guards do not lock out arbitrary writers. |
+| `partial` | Guarded rollback could not undo all applied changes. Retain pending material, reconcile conflicts and retry. |
+| `recovery-required` | Restore the configuration associated with pending intent or reconcile changed recovery material explicitly. |
+| `completed` with `cleanup-failed` and `recoveryPending: true` | Verified target baseline is committed. Fix the cleanup cause and call restoration again; preserve that baseline. |
+
+A retry after commit checks actual files before clearing matching pending
+material. New target edits remain protected and may return `conflict` with
+`baselineWritten: true`. That flag alone does not establish current compliance.
+Unknown executable expectations in skill/v5 shared hashes are content-only
+evidence, not a local chmod conflict. Recorded v6 mode changes are checked.
 
 ## Lock problems
 

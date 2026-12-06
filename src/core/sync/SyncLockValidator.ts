@@ -7,6 +7,7 @@ import type {
     ManifestData,
     PluginEntry,
     SkillEntry,
+    SkillTreeHash,
     SubagentEntry,
 } from '../types';
 
@@ -124,15 +125,21 @@ export default class SyncLockValidator {
                     name: entry.name,
                     sourcePath: entry.sourcePath,
                     sharedFiles: Helpers.sortUniq(entry.sharedFiles),
-                    hash: entry.hash
-                        ? {
-                            treeSha256: entry.hash.treeSha256,
-                            files: entry.hash.files.map(file => ({ path: file.path, sha256: file.sha256 })),
-                        }
-                        : null,
+                    hash: this.skillHashSignature(entry.hash),
                 }))
                 .sort((a, b) => a.sourcePath.localeCompare(b.sourcePath)),
         );
+    }
+
+    private skillHashSignature(hash: SkillTreeHash | null): SkillTreeHash | null {
+        if (!hash) {
+            return null;
+        }
+        return {
+            treeSha256: Hashing.hashOrderedFileEntries(hash.files) === hash.treeSha256 ? Hashing.hashFileEntries(hash.files) : hash.treeSha256,
+            files: hash.files.map(file => ({ path: file.path, sha256: file.sha256 }))
+                .sort((left, right) => left.path < right.path ? -1 : left.path > right.path ? 1 : 0),
+        };
     }
 
     private managedFileHashesSignature(entries: { path: string; hash: { sha256: string; executable: boolean } }[]): string {

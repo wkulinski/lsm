@@ -4,6 +4,7 @@ import path from 'node:path';
 import { hasSymlinkInPath, isPathInside } from '../filesystem/PathUtils';
 import { syncExecutableBit } from '../filesystem/FilePermissions';
 import type { ManagedFile } from './ManagedFileSynchronizer';
+import ManagedFileTransaction from './ManagedFileTransaction';
 
 export interface ManagedFileApplyPlan {
     writes: ManagedFile[];
@@ -20,6 +21,10 @@ export default class ManagedFileJournal {
 
     public constructor({ root }: { root: string }) {
         this.root = path.resolve(root);
+    }
+
+    public beginGuarded(stagingDirectory: string, operationId: string): ManagedFileTransaction {
+        return new ManagedFileTransaction(this.root, stagingDirectory, operationId);
     }
 
     public apply(plan: ManagedFileApplyPlan): void {

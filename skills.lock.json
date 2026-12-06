@@ -1,6 +1,6 @@
 {
     "schemaVersion": 6,
-    "generatedAt": "2026-10-24T19:04:36.903Z",
+    "generatedAt": "2026-12-04T13:38:05.670Z",
     "agents": [
         "claude-code",
         "codex"
@@ -11,7 +11,7 @@
     "sources": {
         "https://github.com/wkulinski/llm-skills": {
             "mode": "explicit",
-            "listedAt": "2026-10-24T19:04:32.397Z",
+            "listedAt": "2026-12-04T13:37:59.456Z",
             "skillEntries": [
                 {
                     "name": "agent-cache-clear",
@@ -19,55 +19,22 @@
                     "sharedFiles": [
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
+                        ".agents/skills/_shared/scripts/artifact-path.mjs",
                         ".agents/skills/_shared/scripts/env-load.sh",
-                        ".agents/skills/_shared/scripts/is-main-module.mjs"
+                        ".agents/skills/_shared/scripts/file-process.mjs",
+                        ".agents/skills/_shared/scripts/is-main-module.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "88186c711fd8f2da1ceac2ab2644e6d518ba52dac8c5984b4f8faa7e9a57ac9d",
+                        "treeSha256": "8474479c6bd9519f1c5c0888a6474ee295b82140a0a002b4935a42d2e505bc7e",
                         "files": [
                             {
                                 "path": "scripts/clear.mjs",
-                                "sha256": "fb806c52ec486dc3f42ee2bbd66312ca3eda4d4d836736daa177a2a22c021869"
+                                "sha256": "d4e554c51ddfff1fefbac9e3441c5a7f58a033c49315f879a25d7c69da207e4d"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "8c32c11baebb986015b1b8bd0c47e88d502248d489b1e0a7f5ece091f7ea4e58"
-                            }
-                        ]
-                    }
-                },
-                {
-                    "name": "claude-review",
-                    "sourcePath": ".agents/skills/claude-review",
-                    "sharedFiles": [
-                        ".agents/skills/_shared/references/repository-context-hybrid.md",
-                        ".agents/skills/_shared/references/skill-routing-policy.md",
-                        ".agents/skills/_shared/references/skill-structure-contract.md",
-                        ".agents/skills/_shared/scripts/artifact-path.mjs",
-                        ".agents/skills/_shared/scripts/change-inventory.mjs",
-                        ".agents/skills/_shared/scripts/env-load.sh",
-                        ".agents/skills/_shared/scripts/is-main-module.mjs",
-                        ".agents/skills/_shared/scripts/secret-detector.mjs",
-                        ".agents/skills/code-review/SKILL.md"
-                    ],
-                    "hash": {
-                        "treeSha256": "dd6e719fed597a58459effcc76b7cb1d959b25d00297bd43666e30517e102c7a",
-                        "files": [
-                            {
-                                "path": "references/execution-contract.md",
-                                "sha256": "f67c796e060495e1182b652aa3c90394cad76109b3606b3281192971bab228a2"
-                            },
-                            {
-                                "path": "references/smoke.md",
-                                "sha256": "27a3d45a22cc2df1ea18bd3e2021d9eb155ae1efdb7f90a08d65eda426f5a3d2"
-                            },
-                            {
-                                "path": "scripts/review-job.mjs",
-                                "sha256": "37b8b5cc2724ad4bb1b5a21dd0de7f94edb25db3ad70611c73224ba6be9698b2"
-                            },
-                            {
-                                "path": "SKILL.md",
-                                "sha256": "9973312ab9b7b59e79e36fdc696efb6bc22441cc9b5362dcb6584ccd621ab5db"
+                                "sha256": "41e48cf63fb76ed2b9a9b2721b48e055d864b06750fd88bfe6535082ff0de514"
                             }
                         ]
                     }
@@ -81,8 +48,9 @@
                         ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
                         ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
                         ".agents/skills/_shared/references/playwright-cli-verification.md",
-                        ".agents/skills/_shared/references/repository-context-hybrid.md",
+                        ".agents/skills/_shared/references/project-profiles.md",
                         ".agents/skills/_shared/references/repository-context-scout-playbook.md",
+                        ".agents/skills/_shared/references/repository-context.md",
                         ".agents/skills/_shared/references/rule-conformance-policy.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/runtime-quality-procedures.md",
@@ -95,10 +63,11 @@
                         ".agents/skills/_shared/scripts/context-criteria.mjs",
                         ".agents/skills/_shared/scripts/context-handoff.mjs",
                         ".agents/skills/_shared/scripts/context-manifest.mjs",
-                        ".agents/skills/_shared/scripts/context-scout-hybrid-run.mjs",
                         ".agents/skills/_shared/scripts/context-scout-report-builder.mjs",
                         ".agents/skills/_shared/scripts/context-scout-report.mjs",
+                        ".agents/skills/_shared/scripts/context-scout-run.mjs",
                         ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
                         ".agents/skills/_shared/scripts/playwright-access-prepare.sh",
                         ".agents/skills/_shared/scripts/playwright-auth-bootstrap.mjs",
@@ -106,45 +75,46 @@
                         ".agents/skills/_shared/scripts/playwright-auth-finalize.mjs",
                         ".agents/skills/_shared/scripts/playwright-preflight.sh",
                         ".agents/skills/_shared/scripts/read-purpose.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
                         ".agents/skills/_shared/scripts/secret-detector.mjs",
                         ".agents/skills/_shared/scripts/targeted-check-decision.mjs",
                         ".agents/skills/_shared/scripts/targeted-check-decision.test.mjs",
                         ".agents/skills/code-implement/references/state-and-report-contract.md"
                     ],
                     "hash": {
-                        "treeSha256": "e42e42fcfb167f8f8ca79636d3d7c51e3a07d0b60e13b1628f9b95c35f2c0af5",
+                        "treeSha256": "cb1d47c6944439bdfa8c777d723ac142d835dcd78b74e07f0f3eb15b7ffe3183",
                         "files": [
                             {
                                 "path": "references/state-and-report-contract.md",
-                                "sha256": "faec2d52276b931a8a050eb9937ed293388d05bb3bdc45c02700d0d9057ba433"
+                                "sha256": "4816deb92653e86d8440ae2d633dc6f707dffddf2301642e1a1714fbaf7e3396"
                             },
                             {
                                 "path": "scripts/change-inspect.mjs",
-                                "sha256": "a17f466bd032b47c103c9ab293499a9c6fc9b15904dd3e7e96fbcb406cf8a4da"
+                                "sha256": "340edb12d1f24385158050e8994d99f781057be4f66282506d8b431504f17e03"
                             },
                             {
                                 "path": "scripts/state-clear.mjs",
-                                "sha256": "b4135dd07dcffe40cfb16a6cc5fc0086d3357bb40ca183db90b51aa6cfb77b98"
+                                "sha256": "39d7d95fb287784fe40b51f3acf3b298d16b9f4d209e2eadc75f43e1c5274661"
                             },
                             {
                                 "path": "scripts/state-init.mjs",
-                                "sha256": "7e97a1007e55954be81a24790106e88a8cbc3a9a2a4803fd1d576334d8466d02"
+                                "sha256": "89f84899ef8ec2dc2886e373825021ac33c7a1ba379783d1b7732825b0aa53bf"
                             },
                             {
                                 "path": "scripts/state-log.mjs",
-                                "sha256": "2ba451446aa3ab277a2f8b1f02f3008aeb8c7325f0c5c3e8ae06644fb4b4812e"
+                                "sha256": "87169cf2361d3113a7d12d9c5904f9579a481b14328e279195c8dcb84e922194"
                             },
                             {
                                 "path": "scripts/state-readlog.mjs",
-                                "sha256": "80a0285f403c14d36c9e56905cb44c2e1bed159098b58772d9650507dd4e8e2e"
+                                "sha256": "bd06896886ab3558c21c9eb46927d4d415c84e7073bf530d4b9e447a9cc84a4a"
                             },
                             {
                                 "path": "scripts/state-utils.mjs",
-                                "sha256": "03c7c4925a05c463c8e13cc12acfbc8c57e6ed202cac8c75ede0d669a53487c6"
+                                "sha256": "a8b8a92608902d426da57c48ed682050f9101fdeefaea82a3f8a32175ed22b32"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "87fbb461c618445b8b58b5062ab58f3373fedddd80b04e9a0143734f75a145ff"
+                                "sha256": "1e529d4634c0678e889396c1f24aaba48b2c55d44d0d55728b64acd33db30f2d"
                             }
                         ]
                     }
@@ -156,7 +126,9 @@
                         ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
                         ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
                         ".agents/skills/_shared/references/playwright-cli-verification.md",
-                        ".agents/skills/_shared/references/repository-context-hybrid.md",
+                        ".agents/skills/_shared/references/project-profiles.md",
+                        ".agents/skills/_shared/references/repository-context.md",
+                        ".agents/skills/_shared/references/review-report-format.md",
                         ".agents/skills/_shared/references/rule-conformance-policy.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/skill-routing-policy.md",
@@ -165,39 +137,43 @@
                         ".agents/skills/_shared/references/task-plan-contract.md",
                         ".agents/skills/_shared/references/user-facing-behavior-assessment.md",
                         ".agents/skills/_shared/scripts/change-inventory.mjs",
+                        ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
                         ".agents/skills/_shared/scripts/playwright-access-prepare.sh",
                         ".agents/skills/_shared/scripts/playwright-auth-bootstrap.mjs",
                         ".agents/skills/_shared/scripts/playwright-auth-bootstrap.sh",
                         ".agents/skills/_shared/scripts/playwright-auth-finalize.mjs",
                         ".agents/skills/_shared/scripts/playwright-preflight.sh",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
+                        ".agents/skills/_shared/scripts/review-report.mjs",
                         ".agents/skills/code-review/references/active-plan.md",
                         ".agents/skills/code-review/references/plan-review.md",
                         ".agents/skills/code-review/references/re-review.md",
                         ".agents/skills/code-review/references/review-checklists.md"
                     ],
                     "hash": {
-                        "treeSha256": "a5f892828bc0dadf01e9822eb8d7b41d892e7e714a8c29cfcebb28918540f0c8",
+                        "treeSha256": "7b828575cffe55ae181960dde3390d5f896c64bc5518180956a5ed721a30fe1d",
                         "files": [
                             {
                                 "path": "references/active-plan.md",
-                                "sha256": "df6f75dc499395996a50eec752bf67f972aca9e21e33b1daa40404755e44df68"
+                                "sha256": "654855bfb113f0eead7b1acd7612155326b386ce5446b694b5a19201112386f0"
                             },
                             {
                                 "path": "references/plan-review.md",
-                                "sha256": "ce069bf83b667a279213e59580bf4d7ebf765716cfc02f716b1f8913b269bd26"
+                                "sha256": "98caf83e01146f6c64a50b32672ea13afd1ff5f0571eb7a42bb94bfb08184638"
                             },
                             {
                                 "path": "references/re-review.md",
-                                "sha256": "e4e64d5e5af91def1802b56f55d1dc0378836aeab0422370218f0b3592e61d17"
+                                "sha256": "a6662938c5369b384502a28fe0987921dcf470f1233a5356d900298ed4c54603"
                             },
                             {
                                 "path": "references/review-checklists.md",
-                                "sha256": "5a5d3686ecdf90174561c2084c0b35cb8d039be135d5f62f234bc6c9d0bbd7d3"
+                                "sha256": "c9f9318df43a4cc26237c581f12870091cdb0c90da76240345eb203e059b3bc3"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "c266cf7783339b5bb52219534f12c497c74ebaffc4e86a069887f23121b3139a"
+                                "sha256": "85126ed088080a8ae62e9dce6062f3c91045cfd3c54847d33aed6a0677e85e45"
                             }
                         ]
                     }
@@ -206,25 +182,24 @@
                     "name": "commit-message-write",
                     "sourcePath": ".agents/skills/commit-message-write",
                     "sharedFiles": [
-                        ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
-                        ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/runtime-quality-procedures.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
                         ".agents/skills/_shared/scripts/issue-branch.mjs",
                         ".agents/skills/_shared/scripts/slugify-title.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "37cf14558421dfe3ae47288edd201904376acb73057643e57604cf1917cce532",
+                        "treeSha256": "40a69fa0f7011788b1c051392479dab8a4ee224a353c944385aad34bb6f82190",
                         "files": [
                             {
                                 "path": "scripts/commit-message-render.mjs",
-                                "sha256": "b12d23d3ee4d894132a3dc0341e96ecd19b48daa20186c80ac503460551f41b9"
+                                "sha256": "4fa0812e32432dc0d05c3fcf506217ad9208861b1657ae9a04b92b8131a5d770"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "a6eb632cdc7a9014b38f9991fa33d0416788b8bf1e15a29c1562b25f55492f68"
+                                "sha256": "e52200452c14f2531f3da632c8e738f2ba5945c29354ebfc654c8b8a20883b52"
                             }
                         ]
                     }
@@ -236,21 +211,25 @@
                         ".agents/skills/_shared/references/context-subagent-contract.md",
                         ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
                         ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
+                        ".agents/skills/_shared/references/project-profiles.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/runtime-quality-procedures.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
                         ".agents/skills/_shared/references/symbolic-navigation-and-editing-policy.md",
                         ".agents/skills/_shared/scripts/change-inventory.mjs",
                         ".agents/skills/_shared/scripts/context-manifest.mjs",
+                        ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
                         ".agents/skills/_shared/scripts/secret-detector.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "49e071ece0166e775606ed7807b0cb60ee15cda36cad030de3d52969e777c77c",
+                        "treeSha256": "1948aa5cf4baf53f6a1b86b93359918fd507c6f7dacda47f493844f37b7b7a67",
                         "files": [
                             {
                                 "path": "SKILL.md",
-                                "sha256": "cf0aa37b5e8e0fde272673bbe07782ab70e64500344b7f54374a072484981e87"
+                                "sha256": "327ed088042b730548e906386c6d1ac3d30df64b944d28d4c12e6334f3acd88f"
                             }
                         ]
                     }
@@ -260,17 +239,20 @@
                     "sourcePath": ".agents/skills/docs-sync",
                     "sharedFiles": [
                         ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
+                        ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
+                        ".agents/skills/_shared/references/project-profiles.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/runtime-quality-procedures.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
-                        ".agents/skills/_shared/references/symbolic-navigation-and-editing-policy.md"
+                        ".agents/skills/_shared/references/symbolic-navigation-and-editing-policy.md",
+                        ".agents/skills/_shared/scripts/env-load.sh"
                     ],
                     "hash": {
-                        "treeSha256": "686d032d5dbf5ae9249cd4e970d637c9eccabee100e7f70379fde9953fa4f439",
+                        "treeSha256": "21eccf5b8fc8b715546f59e872eb4855d1db16457578c69d1e52fc9dddd5441b",
                         "files": [
                             {
                                 "path": "SKILL.md",
-                                "sha256": "b0de57a207c625e2eca41e0a6f942617382543fb3e5adeef42f9273753fc2de3"
+                                "sha256": "23020cb87b81bbd184ce855162f9a1f8e02d2de9e9c5cf822113f261bf45269b"
                             }
                         ]
                     }
@@ -299,20 +281,22 @@
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
                         ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
                         ".agents/skills/_shared/scripts/issue-branch.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
                         ".agents/skills/_shared/scripts/slugify-title.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "e22387214b1d5e1cebf66d9d6f8c11b42f7cdec457281abdcb62a8da8247edb1",
+                        "treeSha256": "b429102a65d438028cd0bc2e7433d304d5b54fc90c75a42d27104e3af0390c48",
                         "files": [
                             {
                                 "path": "scripts/finish.mjs",
-                                "sha256": "5cfad9e3eda7c4130c224ab2df48205f0faa72d1e32050c26f95b65c517eb3d1"
+                                "sha256": "20ae55732875b6270d243306004160b76b3ae83ccd26d6c5aa5d63ca6ce40f74"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "7aeb9adb0774e7bb0e1a0d1e631794c77fcff63e06416dc5c78375913e327b93"
+                                "sha256": "ca2f24b791248b568ccd8538ad6abb07d6d02e3dc97c9c9c475913fd5eccb06a"
                             }
                         ]
                     }
@@ -324,12 +308,14 @@
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
                         ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
                         ".agents/skills/_shared/scripts/issue-branch.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
                         ".agents/skills/_shared/scripts/slugify-title.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "244a9e6809be178a6e69d69b5fdf5b24ca2dddeef4bc24df9eef5a59f2861456",
+                        "treeSha256": "2dc93f70032872bfdd8981fbdc7d16cf23890a3208310dcd3b17803af761d160",
                         "files": [
                             {
                                 "path": "scripts/branch-preparation.mjs",
@@ -337,11 +323,11 @@
                             },
                             {
                                 "path": "scripts/start.mjs",
-                                "sha256": "4f93aa3e1663694017a3e68572386a41a198f78c45729920c043370875ec01c5"
+                                "sha256": "28452b1513e2604b88c6dc7127cb81ef651220432db846b7eec27f50176ff0e2"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "6d672cf86ef784cb4410782fa9bed5c7fac049e30a2025846a67a2bd7bf790bf"
+                                "sha256": "d561df0fb5c03b481477289387d877348d3ee35b9d3d3e4fcdc2d25f8d4f2435"
                             }
                         ]
                     }
@@ -353,20 +339,22 @@
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
                         ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
                         ".agents/skills/_shared/scripts/issue-branch.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
                         ".agents/skills/_shared/scripts/slugify-title.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "cbeb4ce01e16b71fcae9653c7ca271038cba5e2b3e31930e56eb1df4c172a778",
+                        "treeSha256": "ea6d4f83e9142d1a5fd3255adc75d2a513ce704111afcd0642ad89add0086c46",
                         "files": [
                             {
                                 "path": "scripts/set-status.mjs",
-                                "sha256": "f59af5de85f43821fa10c14d72d477726926320623b552a9c35da944c354e766"
+                                "sha256": "a7ec24aa767696f582c07ddd8e9e0e4f4143272cb6bb82656c39d270b622afea"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "378bc086d214dc2d33745b5aaccd74b063c2336cd148aec4b249ac7ed5ad3aef"
+                                "sha256": "d1b8ea2241e29c18008c2b9f03155d56836085fcdf4588c812f4c558d345579f"
                             }
                         ]
                     }
@@ -377,13 +365,26 @@
                     "sharedFiles": [
                         ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
                         ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
+                        ".agents/skills/_shared/references/project-profiles.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/runtime-quality-procedures.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
-                        ".agents/skills/_shared/scripts/is-main-module.mjs"
+                        ".agents/skills/_shared/scripts/artifact-path.mjs",
+                        ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
+                        ".agents/skills/_shared/scripts/is-main-module.mjs",
+                        ".agents/skills/_shared/scripts/model-hierarchy.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
+                        ".agents/skills/_shared/scripts/secret-detector.mjs",
+                        ".agents/skills/_shared/scripts/task-plan/atomic-file.mjs",
+                        ".agents/skills/_shared/scripts/task-plan/difficulty.mjs",
+                        ".agents/skills/_shared/scripts/task-plan/publication.mjs",
+                        ".agents/skills/_shared/scripts/task-plan/source.mjs",
+                        ".agents/skills/_shared/scripts/task-plan/store.mjs",
+                        ".agents/skills/_shared/scripts/task-plan/validate.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "df47a4a060a9b08dad0e2870f4fde67b8f81acadafe7a2c04b884f201afa734f",
+                        "treeSha256": "d9b83b3b8b82f9bfabf30a93475f69c81f42b4ca0c39fbab79c3a2db92be002c",
                         "files": [
                             {
                                 "path": "scripts/snapshot-clean.mjs",
@@ -391,15 +392,15 @@
                             },
                             {
                                 "path": "scripts/snapshot-tools.mjs",
-                                "sha256": "34a056a1c89531f9eca66cc5614c4a45af754db70ce8259e8ac27d41979006ad"
+                                "sha256": "2dd88f7b09ec58e13ce1b73d3b4182b5676aa4cd5b8a356285907f6b01f6d8c0"
                             },
                             {
                                 "path": "scripts/staging-sanity.mjs",
-                                "sha256": "4368ca0661db87be1415b170a0641e0de22b195a90ca75eb592aad9e7f705dfb"
+                                "sha256": "829a1fdfb5c015b1e3cf40fa5717c9e773b065be84a97ab901b8d3367ea2ff0c"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "4ee801b1f5d00976d9fe76926cb4888da099cc4ebc5f8c927e8b8260421675fb"
+                                "sha256": "bc9e37c1323df5131ed5517981736dbe0bec51a8100ac39b83f15c09af4488d0"
                             }
                         ]
                     }
@@ -427,9 +428,13 @@
                     "sharedFiles": [
                         ".agents/skills/_shared/references/skill-routing-policy.md",
                         ".agents/skills/_shared/references/task-plan-contract.md",
+                        ".agents/skills/_shared/scripts/artifact-path.mjs",
+                        ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
                         ".agents/skills/_shared/scripts/model-hierarchy.mjs",
                         ".agents/skills/_shared/scripts/model-leaderboard.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
                         ".agents/skills/_shared/scripts/task-plan/atomic-file.mjs",
                         ".agents/skills/_shared/scripts/task-plan/difficulty.mjs",
                         ".agents/skills/_shared/scripts/task-plan/source.mjs",
@@ -437,7 +442,7 @@
                         ".agents/skills/_shared/scripts/task-plan/validate.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "32f1ee035a3e26ea3c4ef132c2c897cd6417a6831e558962e85d0b23f619f3f3",
+                        "treeSha256": "fd1eb8d27557140518a3882b82a46447728c4fdd002fe7edc2502466ebeee84a",
                         "files": [
                             {
                                 "path": "model-hierarchy.json.dist",
@@ -445,11 +450,11 @@
                             },
                             {
                                 "path": "scripts/execute.mjs",
-                                "sha256": "f42fd7ed65c73cf2d1bef8ab8a027e6425315d1a86bce38e2ebf88d6f5baf581"
+                                "sha256": "03be4dda9ca6a93ad54f3f4bd1b45846f763826858f5883e581633c41f307d76"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "00cc51a1be5f4fb06486cdc5518a33bd0695cd3b9cfc6b8464d2c82c43ae006c"
+                                "sha256": "9ca44a50cace5ce34dc78a7920280f89d5751ffbeda1f54be1e187c26aff77e8"
                             }
                         ]
                     }
@@ -458,24 +463,35 @@
                     "name": "qa-run",
                     "sourcePath": ".agents/skills/qa-run",
                     "sharedFiles": [
+                        ".agents/skills/_shared/references/project-profiles.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
-                        ".agents/skills/_shared/scripts/is-main-module.mjs"
+                        ".agents/skills/_shared/scripts/artifact-path.mjs",
+                        ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process-async.mjs",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
+                        ".agents/skills/_shared/scripts/is-main-module.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
+                        ".agents/skills/_shared/scripts/secret-detector.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "d3fefaca04b4372bc99af96afa27e30ed9a78cb93da00d178be2a2fba865773b",
+                        "treeSha256": "6be03dcb1909fc459d4e30b92605e838ec87d5dc1b41ea710fa472f286cd71dc",
                         "files": [
+                            {
+                                "path": "references/failed-test-retry.md",
+                                "sha256": "d7a705d841bc403ac9e8dfe4a2344d739c273044610f77da3c349d6f791a69bf"
+                            },
                             {
                                 "path": "scripts/run-matrix.mjs",
                                 "sha256": "80e078072b47fabffbd1d449b55bfbfcb9a46efaacb3e80978b0dec31e48ef18"
                             },
                             {
                                 "path": "scripts/run-matrix/app/run-matrix-app.mjs",
-                                "sha256": "354e4734ede086599965342aefbc3f7ea8747da6f36e177a6671edd54387e543"
+                                "sha256": "16c1357613303fbb55b53e6410a7be463ec372cf25b8ae48f08786cfe507ec5f"
                             },
                             {
                                 "path": "scripts/run-matrix/cache/command-cache.mjs",
-                                "sha256": "4b06c295086a90de01e4733728c86644a23636a905c1a2e7eb9090e13f20370a"
+                                "sha256": "c4f6931e647b15b05dc1057ce0c61ef95cf44a28f0f6b6e8801fd9354f43efdc"
                             },
                             {
                                 "path": "scripts/run-matrix/change-detection/snapshot.mjs",
@@ -483,7 +499,7 @@
                             },
                             {
                                 "path": "scripts/run-matrix/change-detection/working-tree.mjs",
-                                "sha256": "51ad63df739c03751065445e5a4e3d0612f8d7cee81841e55c0e8569d8720b5a"
+                                "sha256": "c1ae34840ca9cc16d0ca275860ad0e4b62026018c0e70ee0aead57f7b836ab0c"
                             },
                             {
                                 "path": "scripts/run-matrix/config/loader.mjs",
@@ -491,7 +507,7 @@
                             },
                             {
                                 "path": "scripts/run-matrix/config/normalizer.mjs",
-                                "sha256": "0c89c5f3633575e63054a0d996daae3dd7cfdf1357e20be24671873b1e6f9c3b"
+                                "sha256": "8514cbe1ff060cf588a611529a2051833b27bc363fe4aeaadf777f2625c56ac6"
                             },
                             {
                                 "path": "scripts/run-matrix/config/notices.mjs",
@@ -499,19 +515,23 @@
                             },
                             {
                                 "path": "scripts/run-matrix/execution/command-executor.mjs",
-                                "sha256": "404f4b733c93c8e14c3d3ef40c4eb30756291eaad32aa1dac24ba4286dd27d33"
+                                "sha256": "b1498dc383ff40f8a916191ba998cf976566143e6f19085355d7c4762c6e1840"
                             },
                             {
                                 "path": "scripts/run-matrix/execution/command-logs.mjs",
-                                "sha256": "cb8b17642243a3c62c29ffec9963318bdd050a83353d2f7d6ec62ee3a5081969"
+                                "sha256": "b8bb001cca9be58421cf1dccbc615034ddf96ae54a17fcc0f1ce4177c65e5dd9"
                             },
                             {
                                 "path": "scripts/run-matrix/execution/output-collector.mjs",
                                 "sha256": "a2b3dfe90971555020c789180d0ac889f858f4c79e61982c6e46e2bee72cd73d"
                             },
                             {
+                                "path": "scripts/run-matrix/execution/tool-resolver.mjs",
+                                "sha256": "5b7b016ca4b51c2489ea251ffe9940d96400331ac062b16c10ae508007db6f55"
+                            },
+                            {
                                 "path": "scripts/run-matrix/parsers/codeception-junit.mjs",
-                                "sha256": "2776ef1787e9352965886b8f72fb0f780739663d61f0ffd6eb077db0e4eba1a4"
+                                "sha256": "b52a6e0219abf90eb68cbd3556094387bec6e4a9d387cb383b5dfefcecbfa710"
                             },
                             {
                                 "path": "scripts/run-matrix/parsers/eslint-json.mjs",
@@ -543,11 +563,19 @@
                             },
                             {
                                 "path": "scripts/run-matrix/reporting/console-reporter.mjs",
-                                "sha256": "5a73d7fb3ef0b05a270415a446d3d1e21ec6db8d563da2ecdf194717e54bae97"
+                                "sha256": "fbf1095a5abf6b078b5b45150abf8ed83a9a5b325446c2f97655e8aeeb7197bf"
+                            },
+                            {
+                                "path": "scripts/run-matrix/reporting/context-safety.mjs",
+                                "sha256": "25ce7b52f236890adb6c640f6c9ccd23b6959160ccae96bf642c6d9a87ee216d"
                             },
                             {
                                 "path": "scripts/run-matrix/reporting/summary-writer.mjs",
-                                "sha256": "f3430a2e350fb31e76ad67ba1a4af67a057df8632d9ff601338d18e881fa0dee"
+                                "sha256": "80d994715691057cef373187f9cf11c77f7f898fb7c615f47e11de1328dcf99e"
+                            },
+                            {
+                                "path": "scripts/run-matrix/selection/scoped-selection.mjs",
+                                "sha256": "9d32fcb499d520eb87e63970c62592f4b25ba07e0b1d7d8fd4ae9c225c7bfea1"
                             },
                             {
                                 "path": "scripts/run-matrix/session/risk-assessment.mjs",
@@ -555,7 +583,11 @@
                             },
                             {
                                 "path": "scripts/run-matrix/session/session-store.mjs",
-                                "sha256": "227775f80eab5849a38518e651a472e5b89e82e05f7f30b2899895b5749d3119"
+                                "sha256": "5f3eb6e094bd056b795dbd2c0baefd495cfbf7c1d1847ef991469c36a0f56d8b"
+                            },
+                            {
+                                "path": "scripts/run-matrix/session/test-recovery.mjs",
+                                "sha256": "4d1012eb733af1d526e3138d7b00c58b8b1c301825652fa1dcdab59e5d84985f"
                             },
                             {
                                 "path": "scripts/run-matrix/shared/hashing.mjs",
@@ -563,15 +595,15 @@
                             },
                             {
                                 "path": "scripts/run-matrix/shared/paths.mjs",
-                                "sha256": "7f5f45f9fa31ef2084b4f40ba20fabebbfd982301f7526d6b81efc4b7ab31253"
+                                "sha256": "c058ad707c7d901d402541ecb2f39ec67480468ed3ef4d91949ce0dcbf41fab7"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "0ac99f43981ddce624aa3cda05f5346eac37e32f3f00e7f099a76f45f91ff079"
+                                "sha256": "0195f1eaa5aa500eef2cc9c8f4cbb8bf6483b34c7fc7eeda134c047eb98b040e"
                             },
                             {
                                 "path": "templates/qa-run.matrix.dist.json",
-                                "sha256": "0d63e4cedc542ce89f2e16834d7ef86fa5a8875b770a17b0ec10262ebadbf20e"
+                                "sha256": "d3ee1a78fc99bec7b0e1418c317e418adfeaca9cb3ffc161bfb5622d303178d5"
                             }
                         ]
                     }
@@ -583,6 +615,7 @@
                         ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
                         ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
                         ".agents/skills/_shared/references/playwright-cli-verification.md",
+                        ".agents/skills/_shared/references/project-profiles.md",
                         ".agents/skills/_shared/references/rule-conformance-policy.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
@@ -590,6 +623,7 @@
                         ".agents/skills/_shared/references/symfony-ux-live-components.md",
                         ".agents/skills/_shared/references/symfony-ux-twig-components.md",
                         ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/playwright-access-prepare.sh",
                         ".agents/skills/_shared/scripts/playwright-auth-bootstrap.mjs",
                         ".agents/skills/_shared/scripts/playwright-auth-bootstrap.sh",
@@ -597,11 +631,11 @@
                         ".agents/skills/_shared/scripts/playwright-preflight.sh"
                     ],
                     "hash": {
-                        "treeSha256": "a9a7ab54c46a20ec51d8837744dea348a21d9923211b9e546344c60051a59b47",
+                        "treeSha256": "e29f9fc6a2259bb66073af487b3918d55461e50ee11e2f341b9eea9b42ad66ee",
                         "files": [
                             {
                                 "path": "SKILL.md",
-                                "sha256": "d9d34ea65a66899dea83f336737c23f2c9ad444153204cc13abff9da3f53d784"
+                                "sha256": "0da118a4a83c5b7e148604dbf70fa68c814a4d7792e8b997a8e75c48b02bf2cd"
                             }
                         ]
                     }
@@ -612,16 +646,18 @@
                     "sharedFiles": [
                         ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
                         ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
+                        ".agents/skills/_shared/references/project-profiles.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/runtime-quality-procedures.md",
-                        ".agents/skills/_shared/references/skill-structure-contract.md"
+                        ".agents/skills/_shared/references/skill-structure-contract.md",
+                        ".agents/skills/_shared/scripts/env-load.sh"
                     ],
                     "hash": {
-                        "treeSha256": "8a6f1d003925775b0db60397e09df375736e71b7826bc7e096b13790fdf5cb38",
+                        "treeSha256": "2b35b00610b1a1eb6b3ef0b17b61b15c87387021ee4095f7f498784299533d12",
                         "files": [
                             {
                                 "path": "SKILL.md",
-                                "sha256": "0ba4e0383db15914143ffa52b6eda906fbb508d81a886f6de4fd2678eab77dd0"
+                                "sha256": "8b1e64adfbae2710c5d7d2c255e0041b2e277d9f51fd69a32d4fd66ff41da367"
                             }
                         ]
                     }
@@ -633,34 +669,38 @@
                         ".agents/skills/_shared/references/skill-authoring-standard.md",
                         ".agents/skills/_shared/references/skill-routing-policy.md",
                         ".agents/skills/_shared/references/skill-structure-contract.md",
+                        ".agents/skills/_shared/scripts/artifact-path.mjs",
+                        ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
                         ".agents/skills/skill-review/references/catalog-checklist.md",
                         ".agents/skills/skill-review/references/conformance-checklist.md",
                         ".agents/skills/skill-review/references/standard-gap.md",
                         ".agents/skills/skill-review/scripts/inventory.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "ee017d3a937985656a1c655f91433a5c2f3492e7801ba9cfdb55834ec0bd8224",
+                        "treeSha256": "d8a607e09d7e554b52ba1e00b3bea215fd58973747edb89ab52b1c231e9f9aae",
                         "files": [
                             {
                                 "path": "references/catalog-checklist.md",
-                                "sha256": "9a83e7d40f0984e59162e6be4ce8512661df7de3c46ba2918bde02f7133fa0a4"
+                                "sha256": "d6b43f470b2dd7937946264ef8e51c04f61c0aa7bc18d744091984c1d4a52c2c"
                             },
                             {
                                 "path": "references/conformance-checklist.md",
-                                "sha256": "73fdc8ef2e766533b7aeef9d55eb6628ca6dd9605321f31485b7e5ca42fdd4ea"
+                                "sha256": "fc9ed235199b825b6d2e7555fc6e4351b20a333e529937a82f38b46b6ec48ebf"
                             },
                             {
                                 "path": "references/standard-gap.md",
-                                "sha256": "34bd5834743bca4d14476c97b77d3ea2d21594020a1eec3cbc8814fcdaa60aa9"
+                                "sha256": "6ca808f6f34518598c9b4a51655e1f9ea0e98fa65510e1dc811e5c7d4c850f7d"
                             },
                             {
                                 "path": "scripts/inventory.mjs",
-                                "sha256": "fe730ae3b6f841f246fc4b9ff14fcc385e341d1ca9dd54a7386db52d7cebcc4d"
+                                "sha256": "6b88ab072b70ca58396d2969b4e3ee6d49136ad004465b97ecc14e914d821072"
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "3a568a62442892258a1ae2bd2593c8fd73beffcf8bba6b4036eaba8351f2bb77"
+                                "sha256": "236d39d5b1056633b091fd52ceaf8fa0a5f8ffbe9747d984ae281311f1a47e7b"
                             }
                         ]
                     }
@@ -674,11 +714,11 @@
                         ".agents/skills/_shared/references/skill-structure-contract.md"
                     ],
                     "hash": {
-                        "treeSha256": "0c4aa3e1261e1ce4c9128731d11f45c1551bcceecdd7a25050a8a4836ca6b065",
+                        "treeSha256": "c16b55971e5c3590a47ac752f6ef329333d3ca34d0de62bbab41132ba82e2656",
                         "files": [
                             {
                                 "path": "SKILL.md",
-                                "sha256": "d74160ba1342f3ae48a501e039519d8167953c2546b4bfca5914e9bda699b746"
+                                "sha256": "42b8caf5aa38bef58e142815c7e7975bf0e585bf63dee637aa562baee3b046d5"
                             }
                         ]
                     }
@@ -687,8 +727,13 @@
                     "name": "task-plan",
                     "sourcePath": ".agents/skills/task-plan",
                     "sharedFiles": [
+                        ".agents/skills/_shared/references/context-scout-report-protocol.md",
                         ".agents/skills/_shared/references/context-subagent-contract.md",
-                        ".agents/skills/_shared/references/repository-context-hybrid.md",
+                        ".agents/skills/_shared/references/playwright-cli-verification.md",
+                        ".agents/skills/_shared/references/repository-context-scout-playbook.md",
+                        ".agents/skills/_shared/references/repository-context.md",
+                        ".agents/skills/_shared/references/review-report-format.md",
+                        ".agents/skills/_shared/references/review-session-contract.md",
                         ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                         ".agents/skills/_shared/references/runtime-quality-procedures.md",
                         ".agents/skills/_shared/references/skill-routing-policy.md",
@@ -698,24 +743,69 @@
                         ".agents/skills/_shared/scripts/context-criteria.mjs",
                         ".agents/skills/_shared/scripts/context-handoff.mjs",
                         ".agents/skills/_shared/scripts/context-manifest.mjs",
-                        ".agents/skills/_shared/scripts/context-scout-hybrid-run.mjs",
+                        ".agents/skills/_shared/scripts/context-scout-report-builder.mjs",
                         ".agents/skills/_shared/scripts/context-scout-report.mjs",
+                        ".agents/skills/_shared/scripts/context-scout-run.mjs",
                         ".agents/skills/_shared/scripts/env-load.sh",
+                        ".agents/skills/_shared/scripts/file-process-async.mjs",
+                        ".agents/skills/_shared/scripts/file-process.mjs",
                         ".agents/skills/_shared/scripts/is-main-module.mjs",
                         ".agents/skills/_shared/scripts/model-hierarchy.mjs",
                         ".agents/skills/_shared/scripts/model-leaderboard.mjs",
+                        ".agents/skills/_shared/scripts/playwright-access-prepare.sh",
+                        ".agents/skills/_shared/scripts/playwright-auth-bootstrap.mjs",
+                        ".agents/skills/_shared/scripts/playwright-auth-bootstrap.sh",
+                        ".agents/skills/_shared/scripts/playwright-auth-finalize.mjs",
+                        ".agents/skills/_shared/scripts/playwright-preflight.sh",
                         ".agents/skills/_shared/scripts/read-purpose.mjs",
+                        ".agents/skills/_shared/scripts/repo-root.mjs",
+                        ".agents/skills/_shared/scripts/review-report.mjs",
+                        ".agents/skills/_shared/scripts/review-session-job.mjs",
+                        ".agents/skills/_shared/scripts/review-session-run.mjs",
                         ".agents/skills/_shared/scripts/secret-detector.mjs",
                         ".agents/skills/_shared/scripts/slugify-title.mjs",
                         ".agents/skills/_shared/scripts/task-plan/atomic-file.mjs",
                         ".agents/skills/_shared/scripts/task-plan/difficulty.mjs",
+                        ".agents/skills/_shared/scripts/task-plan/publication.mjs",
                         ".agents/skills/_shared/scripts/task-plan/source.mjs",
                         ".agents/skills/_shared/scripts/task-plan/store.mjs",
                         ".agents/skills/_shared/scripts/task-plan/validate.mjs"
                     ],
                     "hash": {
-                        "treeSha256": "b06e3a43acf2366ae8610116cb5df156ebc8f3998be14f24071e7af481fc5d1d",
+                        "treeSha256": "eedfbc8333d6440df68087133bdfecbaa3bd698d5352935c8fb239189a0106a7",
                         "files": [
+                            {
+                                "path": "references/decision-clarification.md",
+                                "sha256": "c03338a46ad8782d0ac7960dc1529964f579d75e991024dd9e0b05d16c72326b"
+                            },
+                            {
+                                "path": "references/defect-planning.md",
+                                "sha256": "36186b238735596ad9f4142db55d1ef849fc5cb4819c17a252419e05dc858e82"
+                            },
+                            {
+                                "path": "references/external-plan-review.md",
+                                "sha256": "9ce95bd40f27cd3415a68f6b7c2abdebae18aa6f037bc216e5efcbf9cdf58bda"
+                            },
+                            {
+                                "path": "references/external-review-task.md",
+                                "sha256": "ad0e20de60918c59c489184a1984d9d16bfab366d09a2229d1693140c2ed8566"
+                            },
+                            {
+                                "path": "references/plan-revision.md",
+                                "sha256": "260d50f5a5900997e24c2ec532db7db2bbf2edd7a76734a16383f31a2d720ee4"
+                            },
+                            {
+                                "path": "references/publication.md",
+                                "sha256": "f993f617ab833827d4f1abdfbb33fc990577664893a07b3bcb849ac21e9c3d10"
+                            },
+                            {
+                                "path": "references/runtime-evidence.md",
+                                "sha256": "a757bcfb6ad19338d2e586d8ca8cd8b994f233d9c2e97afdbbb97107126746fd"
+                            },
+                            {
+                                "path": "references/source-handling.md",
+                                "sha256": "16666077e290c7c9f5565c8c832bfe9a91cb8b71dd0d68f815e93f675a16a376"
+                            },
                             {
                                 "path": "scripts/atomic-file.mjs",
                                 "sha256": "39534187d50d2373fe70f0e25c53421e6c0f142d56823b245f326a018f571497"
@@ -725,8 +815,20 @@
                                 "sha256": "fe52422abc9a5bd2090ca8d7eefdcf4bfdd8d3eb9445a139fc91a82c54ba0b52"
                             },
                             {
+                                "path": "scripts/publish.mjs",
+                                "sha256": "e924e88b816641e68f476c7e456db06205a1bb5f760b5b22260e52c86a84a736"
+                            },
+                            {
+                                "path": "scripts/review-coverage.mjs",
+                                "sha256": "54cb76e8656e09278312c27750012e8b3fb0b8e6e5c8c30286f84448bc333b6d"
+                            },
+                            {
                                 "path": "scripts/review-cycle.mjs",
-                                "sha256": "3e9d53eceb24543f7d794b353bd5172d5a8faf9daa125c280ccc20bd8ebc005e"
+                                "sha256": "6a9aa8b7e85f93d168b5c91fb4a4bbf1f7dd13bf1f499428f0ca0c16e330d964"
+                            },
+                            {
+                                "path": "scripts/review-response.mjs",
+                                "sha256": "b575b31b4930e323fdffc2b4e90e822570cbb1d6a577a7b54a38c39fb8acdd76"
                             },
                             {
                                 "path": "scripts/source.mjs",
@@ -742,7 +844,7 @@
                             },
                             {
                                 "path": "SKILL.md",
-                                "sha256": "7eb0b5cec4ffc623397ab1ee1f700e872dfd63ed0c720d27722b8ae5e3b2876b"
+                                "sha256": "56cd7db3a4880c7bcdd216a886c87a4d406ab9bfc4ca0fd25b0762b67b40c316"
                             }
                         ]
                     }
@@ -755,7 +857,7 @@
                     "targetPath": ".opencode/agents/context-refresher.md",
                     "sharedFiles": [],
                     "hash": {
-                        "sha256": "0951773531ffa2e037cebb28f974844067eca7cd58b564f4093fbbb0cab2fd89",
+                        "sha256": "acbf0c398dcf42c5dce1698d10227f66bb320323c3ec79d3bcfe5eae69262808",
                         "executable": false
                     }
                 },
@@ -765,17 +867,7 @@
                     "targetPath": ".opencode/agents/context-scout.md",
                     "sharedFiles": [],
                     "hash": {
-                        "sha256": "c6495a9d94ef472cc4e684574cff9d9294cb963aae641f77ec6461075a747e1e",
-                        "executable": false
-                    }
-                },
-                {
-                    "name": "context-scout-fast",
-                    "sourcePath": ".opencode/agents/context-scout-fast.md",
-                    "targetPath": ".opencode/agents/context-scout-fast.md",
-                    "sharedFiles": [],
-                    "hash": {
-                        "sha256": "49e194110dcc3b55dca40818b545a4b34271b3f4c4602ef5a624c69298cd78d1",
+                        "sha256": "86a53fdbee93ccae19fd8dea3730e6f7d56dcc1ace61c8659b85885198b4a604",
                         "executable": false
                     }
                 }
@@ -793,7 +885,7 @@
                     "sourcePath": ".opencode/plugins/session-model-env.js",
                     "targetPath": ".opencode/plugins/session-model-env.js",
                     "hash": {
-                        "sha256": "bf0672f233c6837c225c9cbb69d49d8c9444ee3e16fec602c1e6eec7d507858d",
+                        "sha256": "0c584843e93d824d7e7c9a800b92059e3a213b2cdf4f42bc2ab0cbc9b8f6f89b",
                         "executable": false
                     }
                 }
@@ -803,18 +895,19 @@
                     "sourcePath": ".agents/skills/_shared/references/context-scout-report-protocol.md",
                     "targetPath": ".agents/skills/_shared/references/context-scout-report-protocol.md",
                     "hash": {
-                        "sha256": "90ef5a4cc30c6704ab528811903167f7d0f92bd2401236401027e6167df27e39",
+                        "sha256": "570523ab478a075720d0df402f7d78a80aa58043afbe008f626948a31701547c",
                         "executable": false
                     },
                     "owners": [
-                        "skill:code-implement"
+                        "skill:code-implement",
+                        "skill:task-plan"
                     ]
                 },
                 {
                     "sourcePath": ".agents/skills/_shared/references/context-subagent-contract.md",
                     "targetPath": ".agents/skills/_shared/references/context-subagent-contract.md",
                     "hash": {
-                        "sha256": "70b1fe68c604d582e6ec6f8d6bc099f0535ad34f2dff7c7c77ecc0584b0e73b6",
+                        "sha256": "5ccb1fb02554ea7e19558a25931348adb9d06d70e25cc62cdca44a003f16bdf6",
                         "executable": false
                     },
                     "owners": [
@@ -827,13 +920,12 @@
                     "sourcePath": ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
                     "targetPath": ".agents/skills/_shared/references/cqrs-monolith-standard-overrides.md",
                     "hash": {
-                        "sha256": "20cd55de8b2a6d97dccfc4a4bd1238a96e41b51e581133f1dce8ee98c6860429",
+                        "sha256": "a5e198797ba41a7c5f24620a3cb91d93133b3cce5ee6c4afd23ecd1519a1aa07",
                         "executable": false
                     },
                     "owners": [
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:commit-message-write",
                         "skill:context-refresh",
                         "skill:docs-sync",
                         "skill:git-commit",
@@ -845,14 +937,14 @@
                     "sourcePath": ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
                     "targetPath": ".agents/skills/_shared/references/php-symfony-postgres-standards.md",
                     "hash": {
-                        "sha256": "ca80b8a52ff9bec429252ff7ef0f40d5d3a646de1c99c840c37ff88845d1b2ee",
+                        "sha256": "7d9bb7334771b6c48b421a26938334d5bbdbbf4358c6e901a2f33855e267e8db",
                         "executable": false
                     },
                     "owners": [
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:commit-message-write",
                         "skill:context-refresh",
+                        "skill:docs-sync",
                         "skill:git-commit",
                         "skill:review-quick",
                         "skill:rules-sync"
@@ -868,32 +960,74 @@
                     "owners": [
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:review-quick"
+                        "skill:review-quick",
+                        "skill:task-plan"
                     ]
                 },
                 {
-                    "sourcePath": ".agents/skills/_shared/references/repository-context-hybrid.md",
-                    "targetPath": ".agents/skills/_shared/references/repository-context-hybrid.md",
+                    "sourcePath": ".agents/skills/_shared/references/project-profiles.md",
+                    "targetPath": ".agents/skills/_shared/references/project-profiles.md",
                     "hash": {
-                        "sha256": "2a3dcef52b7d2438bde79cc28964d44dd018034aec2a42fefe05b72f6e03b811",
+                        "sha256": "f8f3cd6e884364454648bec5de15c5bac010d6c0adf5e684b3bb95c2913c5143",
                         "executable": false
                     },
                     "owners": [
-                        "skill:claude-review",
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:task-plan"
+                        "skill:context-refresh",
+                        "skill:docs-sync",
+                        "skill:git-commit",
+                        "skill:qa-run",
+                        "skill:review-quick",
+                        "skill:rules-sync"
                     ]
                 },
                 {
                     "sourcePath": ".agents/skills/_shared/references/repository-context-scout-playbook.md",
                     "targetPath": ".agents/skills/_shared/references/repository-context-scout-playbook.md",
                     "hash": {
-                        "sha256": "bc5219b9e3ec03be5d8bb3ebec76c87c6d2e8de1a49d56c3094fa8c5852807d2",
+                        "sha256": "5bddf5da2ffe6aa57b9438c92260124655406299a1a09e0b4b6708e9d043131a",
                         "executable": false
                     },
                     "owners": [
-                        "skill:code-implement"
+                        "skill:code-implement",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/references/repository-context.md",
+                    "targetPath": ".agents/skills/_shared/references/repository-context.md",
+                    "hash": {
+                        "sha256": "0c7d44df3e8c5e01d4d4d9f2e715175d703800592369f1a20a53dd55533e77b2",
+                        "executable": false
+                    },
+                    "owners": [
+                        "skill:code-implement",
+                        "skill:code-review",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/references/review-report-format.md",
+                    "targetPath": ".agents/skills/_shared/references/review-report-format.md",
+                    "hash": {
+                        "sha256": "ce3a29fefaa8f1be09d99be21f42ba398e04dbd935fc543fe6001687ced2a54a",
+                        "executable": false
+                    },
+                    "owners": [
+                        "skill:code-review",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/references/review-session-contract.md",
+                    "targetPath": ".agents/skills/_shared/references/review-session-contract.md",
+                    "hash": {
+                        "sha256": "2b9d67405d4dad985a652c756ab322f08313d287581682525e64bf4e87693f56",
+                        "executable": false
+                    },
+                    "owners": [
+                        "skill:task-plan"
                     ]
                 },
                 {
@@ -913,7 +1047,7 @@
                     "sourcePath": ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                     "targetPath": ".agents/skills/_shared/references/runtime-collaboration-guidelines.md",
                     "hash": {
-                        "sha256": "c0933c89ab704e2a9effa29cd4f98b5ecb2f20ca54706641368f0cda324f95f1",
+                        "sha256": "ad00af73b006d412784a00fbaa9ba8170c753f6304383cdbd66fab20cebd9abd",
                         "executable": false
                     },
                     "owners": [
@@ -940,7 +1074,7 @@
                     "sourcePath": ".agents/skills/_shared/references/runtime-quality-procedures.md",
                     "targetPath": ".agents/skills/_shared/references/runtime-quality-procedures.md",
                     "hash": {
-                        "sha256": "3beae260e38c5c2ff5c28a38d2126325c7f6f86c8780d4413bc163049dcf6cf5",
+                        "sha256": "c4b09f7304aa39cf47fcdeb11888f44f097304290bc908ebcb78b6ee9319a2cd",
                         "executable": false
                     },
                     "owners": [
@@ -957,7 +1091,7 @@
                     "sourcePath": ".agents/skills/_shared/references/skill-authoring-standard.md",
                     "targetPath": ".agents/skills/_shared/references/skill-authoring-standard.md",
                     "hash": {
-                        "sha256": "a3554ea64d33aba5c3059e3965c551e8fac6fa89d62a831418e0bd39fca384ae",
+                        "sha256": "489d04bcb23be38174b94dd7039676811e85bbc246dea4868a1e6ba0616d8d21",
                         "executable": false
                     },
                     "owners": [
@@ -968,11 +1102,10 @@
                     "sourcePath": ".agents/skills/_shared/references/skill-routing-policy.md",
                     "targetPath": ".agents/skills/_shared/references/skill-routing-policy.md",
                     "hash": {
-                        "sha256": "25ed538c5bf01d0891329fa330f95bf3aae9764e0bc1c3677afcfe2147888f37",
+                        "sha256": "6740331b20bbcafaf4987aed184b7985c0307ade3ea6e24f5c21db7d5cdc2bfd",
                         "executable": false
                     },
                     "owners": [
-                        "skill:claude-review",
                         "skill:code-implement",
                         "skill:code-review",
                         "skill:plan-execute",
@@ -985,12 +1118,11 @@
                     "sourcePath": ".agents/skills/_shared/references/skill-structure-contract.md",
                     "targetPath": ".agents/skills/_shared/references/skill-structure-contract.md",
                     "hash": {
-                        "sha256": "0b954fcf94971dddc0ce3e3255263affcff9ad91fe3a315fde7bcf6c13fe80a5",
+                        "sha256": "bc3fb4a779468c92565a6de7b93f2ed86c49a20a3e05dc719592cd6e7e85de7e",
                         "executable": false
                     },
                     "owners": [
                         "skill:agent-cache-clear",
-                        "skill:claude-review",
                         "skill:code-implement",
                         "skill:commit-message-write",
                         "skill:context-refresh",
@@ -1012,7 +1144,7 @@
                     "sourcePath": ".agents/skills/_shared/references/symbolic-navigation-and-editing-policy.md",
                     "targetPath": ".agents/skills/_shared/references/symbolic-navigation-and-editing-policy.md",
                     "hash": {
-                        "sha256": "55f51a1f4db6249397a7dcf9639edab3ddd1805e09cf1f491103d4975647fe00",
+                        "sha256": "f867c5b99020db8b4f9638883c2800184726451cfdb902bbfae09fe81510d5de",
                         "executable": false
                     },
                     "owners": [
@@ -1052,7 +1184,7 @@
                     "sourcePath": ".agents/skills/_shared/references/task-plan-contract.md",
                     "targetPath": ".agents/skills/_shared/references/task-plan-contract.md",
                     "hash": {
-                        "sha256": "a16acc330160a1927e081984f2b5a15222c7246275917846ee1cc1bbb0feb82a",
+                        "sha256": "ff2fd5ce608641bbc0a955091a373b4ba0b5ca19b2eee23cc732422f99154eb3",
                         "executable": false
                     },
                     "owners": [
@@ -1077,12 +1209,16 @@
                     "sourcePath": ".agents/skills/_shared/scripts/artifact-path.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/artifact-path.mjs",
                     "hash": {
-                        "sha256": "8b8de2be98670e2feba850771717acbe27f074fe0db3ee0683c0380bcf4affab",
+                        "sha256": "725c60e4c5a918a7d85f77301997c3241131007c19e6f67d569b90a883ea50aa",
                         "executable": false
                     },
                     "owners": [
-                        "skill:claude-review",
+                        "skill:agent-cache-clear",
                         "skill:code-implement",
+                        "skill:git-commit",
+                        "skill:plan-execute",
+                        "skill:qa-run",
+                        "skill:skill-review",
                         "skill:task-plan"
                     ]
                 },
@@ -1090,11 +1226,10 @@
                     "sourcePath": ".agents/skills/_shared/scripts/change-inventory.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/change-inventory.mjs",
                     "hash": {
-                        "sha256": "d9de7258897536a8bc42bba47bec32ebdc6a492d0ad4277650c648250cd82725",
+                        "sha256": "5683bf11190bbeaf11717e8261327be8e850300294af5c24dc892308ac7f5db6",
                         "executable": true
                     },
                     "owners": [
-                        "skill:claude-review",
                         "skill:code-review",
                         "skill:context-refresh"
                     ]
@@ -1103,8 +1238,8 @@
                     "sourcePath": ".agents/skills/_shared/scripts/context-criteria.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/context-criteria.mjs",
                     "hash": {
-                        "sha256": "f59444c64323ad9b7cff6d59d8700366e8804af38da2692475f687bc7cd2066f",
-                        "executable": false
+                        "sha256": "d6f2437e3f3f93188c4af93a9e86e3e029a923c35cf48308c96f12ac0eba52b4",
+                        "executable": true
                     },
                     "owners": [
                         "skill:code-implement",
@@ -1116,7 +1251,7 @@
                     "targetPath": ".agents/skills/_shared/scripts/context-handoff.mjs",
                     "hash": {
                         "sha256": "20184bf0e3c580db40f866746141ff1f07fd31eb27ed463a438a6be226107309",
-                        "executable": false
+                        "executable": true
                     },
                     "owners": [
                         "skill:code-implement",
@@ -1127,8 +1262,8 @@
                     "sourcePath": ".agents/skills/_shared/scripts/context-manifest.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/context-manifest.mjs",
                     "hash": {
-                        "sha256": "247f20ec4c061028f56789043624357f78b030a2239deb77b9060bc73d837d51",
-                        "executable": false
+                        "sha256": "3c7c3586816a996cf1837cff2f10682bd720c74527352cdd0d90d414ce0cfba9",
+                        "executable": true
                     },
                     "owners": [
                         "skill:code-implement",
@@ -1137,11 +1272,11 @@
                     ]
                 },
                 {
-                    "sourcePath": ".agents/skills/_shared/scripts/context-scout-hybrid-run.mjs",
-                    "targetPath": ".agents/skills/_shared/scripts/context-scout-hybrid-run.mjs",
+                    "sourcePath": ".agents/skills/_shared/scripts/context-scout-report-builder.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/context-scout-report-builder.mjs",
                     "hash": {
-                        "sha256": "a687395fd79a62110b106027613b36723e90eab37e76194939bae9d073ad46dd",
-                        "executable": false
+                        "sha256": "eb2dee3249dd7f6ca7792b00663247251633288e34605fd364885343bf5441b7",
+                        "executable": true
                     },
                     "owners": [
                         "skill:code-implement",
@@ -1149,22 +1284,23 @@
                     ]
                 },
                 {
-                    "sourcePath": ".agents/skills/_shared/scripts/context-scout-report-builder.mjs",
-                    "targetPath": ".agents/skills/_shared/scripts/context-scout-report-builder.mjs",
-                    "hash": {
-                        "sha256": "73ddd888536ae7622116efc580a2f98644550841d20cca31c22a56ae07d1cc2c",
-                        "executable": false
-                    },
-                    "owners": [
-                        "skill:code-implement"
-                    ]
-                },
-                {
                     "sourcePath": ".agents/skills/_shared/scripts/context-scout-report.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/context-scout-report.mjs",
                     "hash": {
-                        "sha256": "cabdea95a9db1c0a54a358df9276399ed9cc6e79e564cebe4eaba3debedda56d",
-                        "executable": false
+                        "sha256": "c847c243d7e2e3f198e427cf4e2573ee0e8c0c7fc7b011d1d2294da80cf74159",
+                        "executable": true
+                    },
+                    "owners": [
+                        "skill:code-implement",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/scripts/context-scout-run.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/context-scout-run.mjs",
+                    "hash": {
+                        "sha256": "1e715a7a87f4d5510138c480fb63cc520f92018c14b82939a66d6824b6a56c7b",
+                        "executable": true
                     },
                     "owners": [
                         "skill:code-implement",
@@ -1175,17 +1311,60 @@
                     "sourcePath": ".agents/skills/_shared/scripts/env-load.sh",
                     "targetPath": ".agents/skills/_shared/scripts/env-load.sh",
                     "hash": {
-                        "sha256": "2c674233b8bc68f1f8e3ff2cc4f158d63aff1006f646327d3d7e6a1eba9e1f4d",
+                        "sha256": "92ea95bb48692bd65fc122e7f1d8c563610b89ab4e0c3f81d531e57e36ce05db",
                         "executable": true
                     },
                     "owners": [
                         "skill:agent-cache-clear",
-                        "skill:claude-review",
                         "skill:code-implement",
+                        "skill:code-review",
+                        "skill:context-refresh",
+                        "skill:docs-sync",
                         "skill:gh-issue-review",
                         "skill:gh-issue-start",
                         "skill:gh-issue-status-set",
+                        "skill:git-commit",
+                        "skill:plan-execute",
+                        "skill:qa-run",
                         "skill:review-quick",
+                        "skill:rules-sync",
+                        "skill:skill-review",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/scripts/file-process-async.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/file-process-async.mjs",
+                    "hash": {
+                        "sha256": "be2f55908f27152b91ae90b0d4844b686b86fe2bd85e08738d1a4a5d10c46478",
+                        "executable": false
+                    },
+                    "owners": [
+                        "skill:qa-run",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/scripts/file-process.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/file-process.mjs",
+                    "hash": {
+                        "sha256": "a88b4bb35ca93cb8226729d8bf20fc6a382b4a70d08c3cd4882cc3e724605146",
+                        "executable": false
+                    },
+                    "owners": [
+                        "skill:agent-cache-clear",
+                        "skill:code-implement",
+                        "skill:code-review",
+                        "skill:commit-message-write",
+                        "skill:context-refresh",
+                        "skill:gh-issue-review",
+                        "skill:gh-issue-start",
+                        "skill:gh-issue-status-set",
+                        "skill:git-commit",
+                        "skill:plan-execute",
+                        "skill:qa-run",
+                        "skill:review-quick",
+                        "skill:skill-review",
                         "skill:task-plan"
                     ]
                 },
@@ -1198,7 +1377,6 @@
                     },
                     "owners": [
                         "skill:agent-cache-clear",
-                        "skill:claude-review",
                         "skill:code-implement",
                         "skill:code-review",
                         "skill:commit-message-write",
@@ -1217,8 +1395,8 @@
                     "sourcePath": ".agents/skills/_shared/scripts/issue-branch.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/issue-branch.mjs",
                     "hash": {
-                        "sha256": "0c04db2cbb70d90d4cbefe44cb81123687c7b7c00c37952626e75eb6a6119778",
-                        "executable": false
+                        "sha256": "6a270ca91e71dacf0f6522b848121da2f225c06ddf46c15670668b6937de92b5",
+                        "executable": true
                     },
                     "owners": [
                         "skill:commit-message-write",
@@ -1235,6 +1413,7 @@
                         "executable": false
                     },
                     "owners": [
+                        "skill:git-commit",
                         "skill:plan-execute",
                         "skill:task-plan"
                     ]
@@ -1243,8 +1422,8 @@
                     "sourcePath": ".agents/skills/_shared/scripts/model-leaderboard.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/model-leaderboard.mjs",
                     "hash": {
-                        "sha256": "9fa411983f1e75d8ffbd774db6bb48bdf744a682325848d0a44b38d2d7147f0c",
-                        "executable": false
+                        "sha256": "23409bbc8ea402f8bf6f3c0503b7505df912a2e4535a6852b78419146490f421",
+                        "executable": true
                     },
                     "owners": [
                         "skill:plan-execute",
@@ -1261,20 +1440,22 @@
                     "owners": [
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:review-quick"
+                        "skill:review-quick",
+                        "skill:task-plan"
                     ]
                 },
                 {
                     "sourcePath": ".agents/skills/_shared/scripts/playwright-auth-bootstrap.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/playwright-auth-bootstrap.mjs",
                     "hash": {
-                        "sha256": "5e01e7ce0d853242546a8f142579fe3748bb26623b0e18c8186dda388db71a45",
-                        "executable": false
+                        "sha256": "beb1768b9a4da69d8f170ea9534fe0075f8e6fd045c7ec1d16645d7630a2af10",
+                        "executable": true
                     },
                     "owners": [
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:review-quick"
+                        "skill:review-quick",
+                        "skill:task-plan"
                     ]
                 },
                 {
@@ -1287,20 +1468,22 @@
                     "owners": [
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:review-quick"
+                        "skill:review-quick",
+                        "skill:task-plan"
                     ]
                 },
                 {
                     "sourcePath": ".agents/skills/_shared/scripts/playwright-auth-finalize.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/playwright-auth-finalize.mjs",
                     "hash": {
-                        "sha256": "e276aa1dfce2bf3f4f34ca8f9e558e04878f6737a526570a36cae6547edbd5da",
+                        "sha256": "2c6e2561379f7e507eb333b2b859a4a5321b0ba1f395cc4b29d9e004666311e7",
                         "executable": true
                     },
                     "owners": [
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:review-quick"
+                        "skill:review-quick",
+                        "skill:task-plan"
                     ]
                 },
                 {
@@ -1313,7 +1496,8 @@
                     "owners": [
                         "skill:code-implement",
                         "skill:code-review",
-                        "skill:review-quick"
+                        "skill:review-quick",
+                        "skill:task-plan"
                     ]
                 },
                 {
@@ -1321,10 +1505,66 @@
                     "targetPath": ".agents/skills/_shared/scripts/read-purpose.mjs",
                     "hash": {
                         "sha256": "72cd70b25f1a508c1fb5cefb94f1d216c39da29574897a1418860aa3de8b70d0",
-                        "executable": false
+                        "executable": true
                     },
                     "owners": [
                         "skill:code-implement",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/scripts/repo-root.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/repo-root.mjs",
+                    "hash": {
+                        "sha256": "45dacf892a78ef6a0df06896c060468462095c035eb2e5eee1d377678db13f49",
+                        "executable": false
+                    },
+                    "owners": [
+                        "skill:agent-cache-clear",
+                        "skill:code-implement",
+                        "skill:code-review",
+                        "skill:context-refresh",
+                        "skill:gh-issue-review",
+                        "skill:gh-issue-start",
+                        "skill:gh-issue-status-set",
+                        "skill:git-commit",
+                        "skill:plan-execute",
+                        "skill:qa-run",
+                        "skill:skill-review",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/scripts/review-report.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/review-report.mjs",
+                    "hash": {
+                        "sha256": "b543d1ad471efd3bf851c6d2f909f5dfacb22313f614204a16c10bd3bbc912bc",
+                        "executable": true
+                    },
+                    "owners": [
+                        "skill:code-review",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/scripts/review-session-job.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/review-session-job.mjs",
+                    "hash": {
+                        "sha256": "8075703d56481cc0c6c47cf90672db6315c20c18c2b1936a12ed2d0de41eeb8e",
+                        "executable": true
+                    },
+                    "owners": [
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/scripts/review-session-run.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/review-session-run.mjs",
+                    "hash": {
+                        "sha256": "cb364f463f7f22018185df0e950507319f838ae6d05ffc2c8e4ecb823f52f94a",
+                        "executable": true
+                    },
+                    "owners": [
                         "skill:task-plan"
                     ]
                 },
@@ -1333,12 +1573,13 @@
                     "targetPath": ".agents/skills/_shared/scripts/secret-detector.mjs",
                     "hash": {
                         "sha256": "114a81d2b1be95b29fd3ff0060b37a31ddd0da9cef381f465b9aaece6bb9b681",
-                        "executable": false
+                        "executable": true
                     },
                     "owners": [
-                        "skill:claude-review",
                         "skill:code-implement",
                         "skill:context-refresh",
+                        "skill:git-commit",
+                        "skill:qa-run",
                         "skill:task-plan"
                     ]
                 },
@@ -1362,7 +1603,7 @@
                     "targetPath": ".agents/skills/_shared/scripts/targeted-check-decision.mjs",
                     "hash": {
                         "sha256": "c56e1a419e41f400186eedb831f7e1ff1aed4012cd4e6fb78b44b7e922292f9c",
-                        "executable": false
+                        "executable": true
                     },
                     "owners": [
                         "skill:code-implement"
@@ -1372,7 +1613,7 @@
                     "sourcePath": ".agents/skills/_shared/scripts/targeted-check-decision.test.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/targeted-check-decision.test.mjs",
                     "hash": {
-                        "sha256": "4792b211f427274d159fb01e183be7400797da96fbb53037f1df743f46695d55",
+                        "sha256": "443a40502babd26d3cbfa48521afefcfe216ea4d36da1fee53c317f86fe5cb10",
                         "executable": false
                     },
                     "owners": [
@@ -1383,10 +1624,11 @@
                     "sourcePath": ".agents/skills/_shared/scripts/task-plan/atomic-file.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/task-plan/atomic-file.mjs",
                     "hash": {
-                        "sha256": "f08a69d0f16db7c8b5d0667dcc59acd0ee3dd10b42e41b20a0b7666bb849dc08",
-                        "executable": false
+                        "sha256": "a4c1163f80bee23ca7bb6646008ddad9bdd580c6dd36f70e19ca05b6a55fee90",
+                        "executable": true
                     },
                     "owners": [
+                        "skill:git-commit",
                         "skill:plan-execute",
                         "skill:task-plan"
                     ]
@@ -1396,10 +1638,23 @@
                     "targetPath": ".agents/skills/_shared/scripts/task-plan/difficulty.mjs",
                     "hash": {
                         "sha256": "86bd4e6a3b9e1b20e64b88892ec14002096fa91b4c1d3642a84adc0976cdf302",
-                        "executable": false
+                        "executable": true
                     },
                     "owners": [
+                        "skill:git-commit",
                         "skill:plan-execute",
+                        "skill:task-plan"
+                    ]
+                },
+                {
+                    "sourcePath": ".agents/skills/_shared/scripts/task-plan/publication.mjs",
+                    "targetPath": ".agents/skills/_shared/scripts/task-plan/publication.mjs",
+                    "hash": {
+                        "sha256": "c1a281734801b07a8466918f94fdbb30b3520c27305529023080f143ef78d91b",
+                        "executable": true
+                    },
+                    "owners": [
+                        "skill:git-commit",
                         "skill:task-plan"
                     ]
                 },
@@ -1407,10 +1662,11 @@
                     "sourcePath": ".agents/skills/_shared/scripts/task-plan/source.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/task-plan/source.mjs",
                     "hash": {
-                        "sha256": "18c32fc7ed1bb21d34d1422d0f7a4bd3ecabf79cf6b64be95928eee686f0529d",
-                        "executable": false
+                        "sha256": "6f79154ec9badd6c1fd2e9ee852c717e9531f60b48f0403d3adb8f4d0a43ee35",
+                        "executable": true
                     },
                     "owners": [
+                        "skill:git-commit",
                         "skill:plan-execute",
                         "skill:task-plan"
                     ]
@@ -1419,10 +1675,11 @@
                     "sourcePath": ".agents/skills/_shared/scripts/task-plan/store.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/task-plan/store.mjs",
                     "hash": {
-                        "sha256": "2ac46ff141a3b6da92624d8db785f1ee5d102573d0e48b94f29280b265cf9c08",
-                        "executable": false
+                        "sha256": "a1336fcc88a4f653c2c52adfae27d1e4fd854061ccda1385af093e96d759dc86",
+                        "executable": true
                     },
                     "owners": [
+                        "skill:git-commit",
                         "skill:plan-execute",
                         "skill:task-plan"
                     ]
@@ -1431,10 +1688,11 @@
                     "sourcePath": ".agents/skills/_shared/scripts/task-plan/validate.mjs",
                     "targetPath": ".agents/skills/_shared/scripts/task-plan/validate.mjs",
                     "hash": {
-                        "sha256": "dca37a206f088d5a5b7446ceade0cc3c3b5ce94260c5a0478bdd68bdec347eea",
-                        "executable": false
+                        "sha256": "7f8ef439d029dc81470b60782c1f7ada927f778391db920aef604f91bceb0548",
+                        "executable": true
                     },
                     "owners": [
+                        "skill:git-commit",
                         "skill:plan-execute",
                         "skill:task-plan"
                     ]
@@ -1443,7 +1701,7 @@
                     "sourcePath": ".agents/skills/code-implement/references/state-and-report-contract.md",
                     "targetPath": ".agents/skills/code-implement/references/state-and-report-contract.md",
                     "hash": {
-                        "sha256": "faec2d52276b931a8a050eb9937ed293388d05bb3bdc45c02700d0d9057ba433",
+                        "sha256": "4816deb92653e86d8440ae2d633dc6f707dffddf2301642e1a1714fbaf7e3396",
                         "executable": false
                     },
                     "owners": [
@@ -1454,7 +1712,7 @@
                     "sourcePath": ".agents/skills/code-review/references/active-plan.md",
                     "targetPath": ".agents/skills/code-review/references/active-plan.md",
                     "hash": {
-                        "sha256": "df6f75dc499395996a50eec752bf67f972aca9e21e33b1daa40404755e44df68",
+                        "sha256": "654855bfb113f0eead7b1acd7612155326b386ce5446b694b5a19201112386f0",
                         "executable": false
                     },
                     "owners": [
@@ -1465,7 +1723,7 @@
                     "sourcePath": ".agents/skills/code-review/references/plan-review.md",
                     "targetPath": ".agents/skills/code-review/references/plan-review.md",
                     "hash": {
-                        "sha256": "ce069bf83b667a279213e59580bf4d7ebf765716cfc02f716b1f8913b269bd26",
+                        "sha256": "98caf83e01146f6c64a50b32672ea13afd1ff5f0571eb7a42bb94bfb08184638",
                         "executable": false
                     },
                     "owners": [
@@ -1476,7 +1734,7 @@
                     "sourcePath": ".agents/skills/code-review/references/re-review.md",
                     "targetPath": ".agents/skills/code-review/references/re-review.md",
                     "hash": {
-                        "sha256": "e4e64d5e5af91def1802b56f55d1dc0378836aeab0422370218f0b3592e61d17",
+                        "sha256": "a6662938c5369b384502a28fe0987921dcf470f1233a5356d900298ed4c54603",
                         "executable": false
                     },
                     "owners": [
@@ -1487,7 +1745,7 @@
                     "sourcePath": ".agents/skills/code-review/references/review-checklists.md",
                     "targetPath": ".agents/skills/code-review/references/review-checklists.md",
                     "hash": {
-                        "sha256": "5a5d3686ecdf90174561c2084c0b35cb8d039be135d5f62f234bc6c9d0bbd7d3",
+                        "sha256": "c9f9318df43a4cc26237c581f12870091cdb0c90da76240345eb203e059b3bc3",
                         "executable": false
                     },
                     "owners": [
@@ -1495,21 +1753,10 @@
                     ]
                 },
                 {
-                    "sourcePath": ".agents/skills/code-review/SKILL.md",
-                    "targetPath": ".agents/skills/code-review/SKILL.md",
-                    "hash": {
-                        "sha256": "c266cf7783339b5bb52219534f12c497c74ebaffc4e86a069887f23121b3139a",
-                        "executable": false
-                    },
-                    "owners": [
-                        "skill:claude-review"
-                    ]
-                },
-                {
                     "sourcePath": ".agents/skills/skill-review/references/catalog-checklist.md",
                     "targetPath": ".agents/skills/skill-review/references/catalog-checklist.md",
                     "hash": {
-                        "sha256": "9a83e7d40f0984e59162e6be4ce8512661df7de3c46ba2918bde02f7133fa0a4",
+                        "sha256": "d6b43f470b2dd7937946264ef8e51c04f61c0aa7bc18d744091984c1d4a52c2c",
                         "executable": false
                     },
                     "owners": [
@@ -1520,7 +1767,7 @@
                     "sourcePath": ".agents/skills/skill-review/references/conformance-checklist.md",
                     "targetPath": ".agents/skills/skill-review/references/conformance-checklist.md",
                     "hash": {
-                        "sha256": "73fdc8ef2e766533b7aeef9d55eb6628ca6dd9605321f31485b7e5ca42fdd4ea",
+                        "sha256": "fc9ed235199b825b6d2e7555fc6e4351b20a333e529937a82f38b46b6ec48ebf",
                         "executable": false
                     },
                     "owners": [
@@ -1531,7 +1778,7 @@
                     "sourcePath": ".agents/skills/skill-review/references/standard-gap.md",
                     "targetPath": ".agents/skills/skill-review/references/standard-gap.md",
                     "hash": {
-                        "sha256": "34bd5834743bca4d14476c97b77d3ea2d21594020a1eec3cbc8814fcdaa60aa9",
+                        "sha256": "6ca808f6f34518598c9b4a51655e1f9ea0e98fa65510e1dc811e5c7d4c850f7d",
                         "executable": false
                     },
                     "owners": [
@@ -1542,8 +1789,8 @@
                     "sourcePath": ".agents/skills/skill-review/scripts/inventory.mjs",
                     "targetPath": ".agents/skills/skill-review/scripts/inventory.mjs",
                     "hash": {
-                        "sha256": "fe730ae3b6f841f246fc4b9ff14fcc385e341d1ca9dd54a7386db52d7cebcc4d",
-                        "executable": false
+                        "sha256": "6b88ab072b70ca58396d2969b4e3ee6d49136ad004465b97ecc14e914d821072",
+                        "executable": true
                     },
                     "owners": [
                         "skill:skill-review"
@@ -1554,9 +1801,9 @@
                 "requestedRef": null,
                 "defaultBranch": "master",
                 "resolvedRef": "master",
-                "resolvedCommit": "7c67e650143cb749a9b33289550ebc37dfa0d9c7",
+                "resolvedCommit": "4ab55062186deda0a061f5197e4e9a6cef78c242",
                 "subpath": null,
-                "resolvedAt": "2026-10-24T19:04:32.379Z"
+                "resolvedAt": "2026-12-04T13:37:59.443Z"
             }
         }
     }

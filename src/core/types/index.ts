@@ -45,6 +45,7 @@ export type {
     SubagentEntry,
 } from './manifest';
 export type { ManagerEvent } from './events';
+export type { InstallationChange, InstallationCheckResult, InstallationDiagnostic, InstallationOptions, InstallationPathResult, InstallationPathState, InstallationRestoreResult } from './installation';
 export type { ManagerErrorResult, ManagerHeader, ManagerTemplatesCreatedResult } from './manager';
 export type { PublishCommandOptions, PublishCommandResult, PublishCompletedResult } from './publish';
 export type {

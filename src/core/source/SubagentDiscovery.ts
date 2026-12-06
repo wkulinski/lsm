@@ -132,7 +132,7 @@ export default class SubagentDiscovery {
                     this.collectDirectory(filePath, variantRoot, `${relativeDirectory}/${entry.name}`, sourceRoot, candidates);
                     return;
                 }
-                if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.md')) {
+                if (!entry.isFile() || !SubagentRegistry.isMarkdownPath(entry.name)) {
                     return;
                 }
 

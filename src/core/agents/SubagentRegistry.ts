@@ -14,6 +14,10 @@ export interface SubagentDirectory {
 const VARIANTS: SubagentDirectoryVariant[] = ['agent', 'agents'];
 
 export default class SubagentRegistry {
+    public static isMarkdownPath(value: string): boolean {
+        return value.toLowerCase().endsWith('.md');
+    }
+
     public sourceDirectories(sourceRoot: string): SubagentDirectory[] {
         return this.existingDirectories(sourceRoot);
     }

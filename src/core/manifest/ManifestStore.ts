@@ -5,6 +5,8 @@ import Helpers from '../shared/Helpers';
 import { hasSymlinkInPath } from '../filesystem/PathUtils';
 import ManifestNormalizer, { MANIFEST_SCHEMA_VERSION } from './ManifestNormalizer';
 import LockNormalizer, { LOCK_SCHEMA_VERSION } from './LockNormalizer';
+import InstallationLockReader from './InstallationLockReader';
+import InstallationError from '../sync/InstallationError';
 import {
     lockManagedSharedFilesBySource,
     lockManagedSkills,
@@ -54,6 +56,24 @@ export default class ManifestStore {
 
     public loadManifest(): ManifestData {
         return new ManifestNormalizer({ manifestFileName: path.basename(this.manifestPath) }).normalize(this.loadJson(this.manifestPath));
+    }
+
+    public loadInstallation(): { manifest: ManifestData; lock: LockData; rawLock: unknown } {
+        const manifestJson = this.loadInstallationJson(this.manifestPath);
+        const rawLock = this.loadInstallationJson(this.lockPath);
+        const inputs = new InstallationLockReader().read(manifestJson, rawLock);
+        return { ...inputs, rawLock };
+    }
+
+    private loadInstallationJson(filePath: string): unknown {
+        const filesystemRoot = path.parse(path.resolve(filePath)).root;
+        if (hasSymlinkInPath(filePath, filesystemRoot)) {
+            throw new InstallationError({ code: 'unsafe-path', path: filePath, message: 'Installation configuration contains a symbolic link or invalid parent.' });
+        }
+        if (!fs.lstatSync(filePath).isFile()) {
+            throw new InstallationError({ code: 'invalid-input', path: filePath, message: 'Installation configuration must be a regular file.' });
+        }
+        return this.loadJson(filePath);
     }
 
     public loadLock(): LockData {

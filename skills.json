@@ -24,8 +24,7 @@
                 "skills-index-refresh",
                 "task-plan",
                 "plan-execute",
-                "code-review",
-                "claude-review"
+                "code-review"
             ],
             "subagents": true,
             "publish": {

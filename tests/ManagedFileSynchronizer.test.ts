@@ -291,3 +291,143 @@ function declaration(owner: string, targetPath: string, content: string | Buffer
         executable,
     };
 }
+
+describe('guarded managed-file journal sessions', () => {
+    test.each(['content', 'mode', 'new-file', 'symlink'])('rechecks %s before every replacement and preserves later edits during rollback', (change) => {
+        const root = createTempDir();
+        fs.mkdirSync(path.join(root, 'staging'));
+        fs.writeFileSync(path.join(root, 'first'), 'old first');
+        if (change !== 'new-file') {
+            fs.writeFileSync(path.join(root, 'second'), 'old second');
+            fs.chmodSync(path.join(root, 'second'), 0o644);
+        }
+        const synchronizer = new ManagedFileSynchronizer({ root });
+        const plan = synchronizer.planGuarded(['first', 'second'].map(targetPath => ({ targetPath, content: Buffer.from('new'), executable: false, sourceExecutable: false })), []);
+        const transaction = synchronizer.beginGuarded(path.join(root, 'staging'), '00000000-0000-0000-0000-000000000001');
+        const rename = fs.renameSync.bind(fs);
+        const spy = vi.spyOn(fs, 'renameSync').mockImplementation((from, to) => {
+            rename(from, to);
+            if (String(to) === path.join(root, 'first')) {
+                fs.writeFileSync(path.join(root, 'first'), 'user first');
+                if (change === 'mode') {
+                    fs.chmodSync(path.join(root, 'second'), 0o755);
+                }
+                else if (change === 'symlink') {
+                    fs.unlinkSync(path.join(root, 'second'));
+                    fs.symlinkSync(path.join(root, 'first'), path.join(root, 'second'));
+                }
+                else {
+                    fs.writeFileSync(path.join(root, 'second'), 'user second');
+                }
+            }
+        });
+        try {
+            expect(() => {
+                transaction.apply(plan, () => { /* No configuration in this focused writer fixture. */ });
+            }).toThrow();
+            expect(transaction.rollback()).toBe(false);
+            expect(fs.readFileSync(path.join(root, 'first'), 'utf8')).toBe('user first');
+            if (change === 'content' || change === 'new-file') {
+                expect(fs.readFileSync(path.join(root, 'second'), 'utf8')).toBe('user second');
+            }
+            expect(transaction.changes).toEqual([{ path: 'first', action: 'write' }]);
+        }
+        finally {
+            spy.mockRestore();
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('rechecks every observed path before the first managed mutation', () => {
+        const root = createTempDir();
+        fs.writeFileSync(path.join(root, 'old'), 'old');
+        const synchronizer = new ManagedFileSynchronizer({ root });
+        const plan = synchronizer.planGuarded([{ targetPath: 'new', content: Buffer.from('target'), executable: false, sourceExecutable: false }], ['old']);
+        fs.writeFileSync(path.join(root, 'new'), 'concurrent new file');
+        const transaction = synchronizer.beginGuarded(root, '00000000-0000-0000-0000-000000000001');
+        try {
+            expect(() => {
+                transaction.apply(plan, () => { /* No configuration in this focused writer fixture. */ });
+            }).toThrow('changed after planning');
+            expect(fs.readFileSync(path.join(root, 'old'), 'utf8')).toBe('old');
+            expect(fs.readFileSync(path.join(root, 'new'), 'utf8')).toBe('concurrent new file');
+            expect(transaction.changes).toEqual([]);
+        }
+        finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('guards deletion and never restores a deleted file over a new user file', () => {
+        const root = createTempDir();
+        fs.writeFileSync(path.join(root, 'old'), 'old');
+        const synchronizer = new ManagedFileSynchronizer({ root });
+        const plan = synchronizer.planGuarded([], ['old']);
+        const transaction = synchronizer.beginGuarded(root, '00000000-0000-0000-0000-000000000001');
+        try {
+            transaction.apply(plan, () => { /* No configuration in this focused writer fixture. */ });
+            fs.writeFileSync(path.join(root, 'old'), 'user recreated');
+            expect(transaction.rollback()).toBe(false);
+            expect(fs.readFileSync(path.join(root, 'old'), 'utf8')).toBe('user recreated');
+        }
+        finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('rechecks an empty directory immediately before removal', () => {
+        const root = createTempDir();
+        fs.mkdirSync(path.join(root, 'shape'));
+        fs.writeFileSync(path.join(root, 'shape', 'owned'), 'old');
+        const synchronizer = new ManagedFileSynchronizer({ root });
+        const plan = synchronizer.planGuarded([{ targetPath: 'shape', content: Buffer.from('target'), executable: false, sourceExecutable: false }], ['shape/owned']);
+        const transaction = synchronizer.beginGuarded(root, '00000000-0000-0000-0000-000000000001');
+        const unlink = fs.unlinkSync.bind(fs);
+        const spy = vi.spyOn(fs, 'unlinkSync').mockImplementation((target) => {
+            unlink(target);
+            if (String(target).endsWith('/owned')) {
+                fs.writeFileSync(path.join(root, 'shape', 'user'), 'extra');
+            }
+        });
+        try {
+            expect(() => {
+                transaction.apply(plan, () => { /* No configuration in this focused writer fixture. */ });
+            }).toThrow('changed after planning');
+            expect(transaction.rollback()).toBe(true);
+            expect(fs.readFileSync(path.join(root, 'shape', 'owned'), 'utf8')).toBe('old');
+            expect(fs.readFileSync(path.join(root, 'shape', 'user'), 'utf8')).toBe('extra');
+        }
+        finally {
+            spy.mockRestore();
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('rechecks each deletion after earlier mutations', () => {
+        const root = createTempDir();
+        fs.writeFileSync(path.join(root, 'first'), 'old first');
+        fs.writeFileSync(path.join(root, 'second'), 'old second');
+        const synchronizer = new ManagedFileSynchronizer({ root });
+        const plan = synchronizer.planGuarded([], ['first', 'second']);
+        const transaction = synchronizer.beginGuarded(root, '00000000-0000-0000-0000-000000000001');
+        const unlink = fs.unlinkSync.bind(fs);
+        const spy = vi.spyOn(fs, 'unlinkSync').mockImplementation((target) => {
+            unlink(target);
+            if (String(target) === path.join(root, 'first')) {
+                fs.writeFileSync(path.join(root, 'second'), 'user second');
+            }
+        });
+        try {
+            expect(() => {
+                transaction.apply(plan, () => { /* No configuration in this focused writer fixture. */ });
+            }).toThrow('changed after planning');
+            expect(transaction.rollback()).toBe(true);
+            expect(fs.readFileSync(path.join(root, 'first'), 'utf8')).toBe('old first');
+            expect(fs.readFileSync(path.join(root, 'second'), 'utf8')).toBe('user second');
+        }
+        finally {
+            spy.mockRestore();
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+});

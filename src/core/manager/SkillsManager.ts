@@ -1,6 +1,9 @@
 import PublishWorkflow from './PublishWorkflow';
 import RuntimeFactory from './RuntimeFactory';
 import SyncService from '../sync/SyncService';
+import InstallationRestoreService from '../sync/InstallationRestoreService';
+import { installationDiagnostic } from '../sync/InstallationError';
+import type { InstallationCheckResult, InstallationOptions, InstallationRestoreResult } from '../types/installation';
 import type {
     PublishCommandOptions,
     PublishCommandResult,
@@ -28,6 +31,36 @@ export class SkillsManager {
         }
 
         return new SyncService().run({ runtime: runtimeResult, options, report });
+    }
+
+    public runCheckInstallation(options: InstallationOptions = {}): Promise<InstallationCheckResult> {
+        return Promise.resolve().then(() => {
+            try {
+                const runtime = this.runtimeFactory.readExistingInstallation();
+                if ('status' in runtime) {
+                    return runtime;
+                }
+                return new InstallationRestoreService(runtime).check(options);
+            }
+            catch (error) {
+                return { status: 'error', exitCode: 1, paths: [], errors: [installationDiagnostic(error)] };
+            }
+        });
+    }
+
+    public runRestoreInstallation(options: InstallationOptions = {}): Promise<InstallationRestoreResult> {
+        return Promise.resolve().then(() => {
+            try {
+                const runtime = this.runtimeFactory.readExistingInstallation();
+                if ('status' in runtime) {
+                    return { ...runtime, status: 'error' as const, exitCode: 1 as const, changes: [], baselineWritten: false, recoveryPending: runtime.recoveryPending ?? null };
+                }
+                return new InstallationRestoreService(runtime).restore(options);
+            }
+            catch (error) {
+                return { status: 'error', exitCode: 1, paths: [], errors: [installationDiagnostic(error)], changes: [], baselineWritten: false, recoveryPending: null };
+            }
+        });
     }
 
     public runPublish(options: PublishCommandOptions = {}): Promise<PublishCommandResult> {

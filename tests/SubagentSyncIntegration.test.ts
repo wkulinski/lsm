@@ -94,6 +94,11 @@ describe('subagent sync integration', () => {
             expect(locked).toMatchObject({ status: 'completed', lockWritten: false, subagents: { installed: 1 } });
             expect(fs.readFileSync(path.join(workspaceDir, '.opencode', 'agents', 'reviewer.md'), 'utf8')).toContain('# Reviewer');
 
+            await expect(manager.runRestoreInstallation()).resolves.toMatchObject({ status: 'completed', changes: [] });
+            fs.unlinkSync(path.join(workspaceDir, '.opencode', 'agents', 'reviewer.md'));
+            await expect(manager.runRestoreInstallation()).resolves.toMatchObject({ status: 'completed', recoveryPending: false });
+            expect(fs.readFileSync(path.join(workspaceDir, '.opencode', 'agents', 'reviewer.md'), 'utf8')).toContain('# Reviewer');
+
             const invalidLock = JSON.parse(fs.readFileSync(path.join(workspaceDir, 'skills.lock.json'), 'utf8')) as {
                 sources: { [key: string]: { subagentEntries: { hash: { sha256: string } }[] } };
             };

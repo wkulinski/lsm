@@ -87,6 +87,9 @@ export default class LockNormalizer {
 
                     return [source, {
                         mode: typeof normalizedMeta.mode === 'string' ? normalizedMeta.mode : 'all',
+                        ...(schemaVersion === LOCK_SCHEMA_VERSION && Object.hasOwn(normalizedMeta, 'subagentMode')
+                            ? { subagentMode: this.normalizeSubagentMode(normalizedMeta.subagentMode) }
+                            : {}),
                         listedAt: typeof normalizedMeta.listedAt === 'string' ? normalizedMeta.listedAt : null,
                         skillEntries,
                         ...(schemaVersion === LEGACY_LOCK_SCHEMA_VERSION ? { sharedFileHashes } : {}),
@@ -114,6 +117,7 @@ export default class LockNormalizer {
 
                     return [source, {
                         mode: normalized.mode,
+                        ...(normalized.subagentMode ? { subagentMode: normalized.subagentMode } : {}),
                         listedAt: normalized.listedAt,
                         skillEntries: normalized.skillEntries,
                         subagentEntries: normalized.subagentEntries ?? [],
@@ -130,6 +134,13 @@ export default class LockNormalizer {
             return [];
         }
         return Helpers.sortUniq(value.map(String).map(s => s.trim()).filter(Boolean));
+    }
+
+    private normalizeSubagentMode(value: unknown): 'all' | 'explicit' {
+        if (value !== 'all' && value !== 'explicit') {
+            return Helpers.die(`"${this.lockFileName}": "subagentMode" must be "all" or "explicit" when present`);
+        }
+        return value;
     }
 
     private normalizeSubagentTargets(value: unknown): string[] {
@@ -366,7 +377,8 @@ export default class LockNormalizer {
 
         return {
             treeSha256,
-            files: files.sort((a, b) => a.path.localeCompare(b.path)),
+            // The producer's order is part of historical tree digests.
+            files,
         };
     }
 

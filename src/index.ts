@@ -2,6 +2,13 @@ export { createManager, manager, SkillsManager } from './core/manager';
 export type { ManagerOptions } from './core/manager';
 export type {
     FileHashEntry,
+    InstallationChange,
+    InstallationCheckResult,
+    InstallationDiagnostic,
+    InstallationOptions,
+    InstallationPathResult,
+    InstallationPathState,
+    InstallationRestoreResult,
     LockData,
     LockSourceMeta,
     ManagedSkillEntry,

@@ -31,7 +31,6 @@ end.
 | --- | --- | --- |
 | Review code or current changes, or run a separate read-only plan review | `$code-review` | findings first, coverage and a verdict before merge or plan execution |
 | Quickly check an increment during a task, or explicitly choose a quick check | `$review-quick` | findings-first report without a formal verdict |
-| Delegate a read-only code review from OpenCode to Claude Code (Opus) through Paseo | `$claude-review` | reviewer report evaluated by the `$code-review` gate |
 
 ### Instruction review
 
@@ -82,7 +81,6 @@ end.
 ## Skill list
 
 - `$agent-cache-clear`
-- `$claude-review`
 - `$code-implement`
 - `$code-review`
 - `$commit-message-write`

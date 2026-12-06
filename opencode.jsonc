@@ -45,7 +45,7 @@
             "variant": "low"
         },
         "build": {
-            "prompt": "Stosuj ./AGENTS.md oraz aktywny skill jako źródła prawdy. Każdy repository-context wykonuj wyłącznie według kanonicznej polityki ./.agents/skills/_shared/references/repository-context-hybrid.md; nie deleguj scouta bez decyzji helpera i nie obchodź walidacji. Po prepare zawsze zakończ przebieg przez finalize albo abort, także po błędzie. Po zwalidowanym raporcie możesz wykonywać punktowe odczyty potrzebne do implementacji lub review.",
+            "prompt": "Stosuj ./AGENTS.md oraz aktywny skill jako źródła prawdy. Każdy repository-context wykonuj wyłącznie według kanonicznej polityki ./.agents/skills/_shared/references/repository-context.md; nie deleguj scouta bez decyzji helpera i nie obchodź walidacji. Po prepare zawsze zakończ przebieg przez settle albo abort, także po błędzie. Po zwalidowanym raporcie możesz wykonywać punktowe odczyty potrzebne do implementacji lub review.",
             "permission": {
                 "task": {
                     "*": "allow"

@@ -7,6 +7,7 @@ import {
 } from '../src/core/manifest/lockMappers';
 import type {
     DiscoveredSources,
+    LockSourceMeta,
     PluginDefinition,
     ResolvedSourceMeta,
     SkillEntry,
@@ -140,14 +141,12 @@ function createLockSource(
         skillEntries: SkillEntry[];
         sharedFileHashes: { path: string; sha256: string }[];
     },
-): DiscoveredSources[string] {
+): LockSourceMeta {
     return {
         mode: 'all',
         listedAt: '2026-06-05T00:00:00.000Z',
-        skills: skillEntries.map(entry => entry.name),
         skillEntries,
         sharedFileHashes,
-        missingRequested: [],
         resolved: createResolvedMeta(),
     };
 }
