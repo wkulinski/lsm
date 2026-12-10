@@ -1,6 +1,7 @@
 import SyncSharedFileCopier from './SyncSharedFileCopier';
 import ManagedFileSynchronizer from './ManagedFileSynchronizer';
 import SyncPathMapper from './SyncPathMapper';
+import SyncDestinations from './SyncDestinations';
 import type {
     BackendLike,
     DiscoveredSources,
@@ -30,7 +31,12 @@ export default class SyncSharedFiles {
         this.synchronizer = new ManagedFileSynchronizer({ root: backend.root });
     }
 
-    public syncSharedFilesPhase({ manifest, lock, discovered }: { manifest: ManifestData; lock: LockData; discovered: DiscoveredSources }): SharedSyncResult {
+    public syncSharedFilesPhase({ manifest, lock, discovered, retainedPaths = new Set() }: {
+        manifest: ManifestData;
+        lock: LockData;
+        discovered: DiscoveredSources;
+        retainedPaths?: ReadonlySet<string>;
+    }): SharedSyncResult {
         const managedOldSourcePaths = this.manifestStore.lockManagedSharedFilesBySource(lock.sources);
         const managedOldLocalPaths: { [key: string]: string[] } = {};
         const managedNewLocalPaths: { [key: string]: string[] } = {};
@@ -40,7 +46,9 @@ export default class SyncSharedFiles {
         const errors: SharedSyncError[] = [];
         const declarations = [] as import('./ManagedFileSynchronizer').ManagedFileDeclaration[];
 
-        const dirsResult = this.backend.resolveAgentProjectSkillDirs(manifest.agents);
+        const dirsResult = manifest.agents.length > 0
+            ? this.backend.resolveAgentProjectSkillDirs(manifest.agents)
+            : { ok: true as const, dirs: [] };
         if (!dirsResult.ok) {
             return {
                 sharedFailed: true,
@@ -52,15 +60,19 @@ export default class SyncSharedFiles {
             };
         }
 
+        const oldAgentDirs = new SyncDestinations({ backend: this.backend }).skillRoots(lock.agents);
         Object.entries(lock.sources).forEach(([source, sourceMeta]) => {
             managedOldLocalPaths[source] = this.pathMapper.mapSourceSharedFilesToLocalPaths({
                 sourcePaths: managedOldSourcePaths[source] ?? [],
                 sourceMeta,
-                agentSkillDirs: dirsResult.dirs,
+                agentSkillDirs: oldAgentDirs,
             });
         });
 
         Object.entries(discovered).forEach(([source, meta]) => {
+            if (dirsResult.dirs.length === 0) {
+                return;
+            }
             const copyResult = this.copier.collectSourceSharedFiles({
                 source,
                 skillEntries: meta.skillEntries,
@@ -87,11 +99,8 @@ export default class SyncSharedFiles {
         }
 
         const allNewPaths = new Set(Object.values(managedNewLocalPaths).flat());
-        const stalePaths = Object.entries(managedOldLocalPaths)
-            .flatMap(([source, paths]) => {
-                const newPaths = Object.hasOwn(managedNewLocalPaths, source) ? managedNewLocalPaths[source] : [];
-                return paths.filter(filePath => !newPaths.includes(filePath) && !allNewPaths.has(filePath));
-            })
+        const stalePaths = Object.values(managedOldLocalPaths).flat()
+            .filter(filePath => !allNewPaths.has(filePath) && !retainedPaths.has(filePath))
             .sort((a, b) => a.localeCompare(b));
         const planResult = this.synchronizer.plan({ files: declarations, removals: stalePaths });
         if (!planResult.ok) {
@@ -111,7 +120,7 @@ export default class SyncSharedFiles {
         }
 
         try {
-            this.synchronizer.apply(planResult.plan);
+            this.synchronizer.apply(planResult.plan, oldAgentDirs);
         }
         catch (error) {
             return {

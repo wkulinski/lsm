@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 import {
     extractSkillsRootPrefix,
     normalizePosixPath,
@@ -22,6 +24,15 @@ export default class SourcePathMapper {
 
     public relativeToSkillsRoot(sourcePath: unknown, skillsRootPrefix: unknown): string | null {
         return relativeToSkillsRoot(sourcePath, skillsRootPrefix);
+    }
+
+    public skillDirectoryName(sourcePath: string, skillsRootPrefix = this.extractSkillsRootPrefix(sourcePath)): string | null {
+        const relative = this.relativeToSkillsRoot(sourcePath, skillsRootPrefix);
+        if (!relative || relative.includes('\0') || relative.split('/').some(part => !part || part === '.' || part === '..')) {
+            return null;
+        }
+
+        return path.posix.basename(relative);
     }
 
     public resolveSkillsRootPrefix(entries: SourcePathEntry[]): SkillsRootResult {

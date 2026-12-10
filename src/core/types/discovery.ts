@@ -26,6 +26,7 @@ export interface ListSkillsSuccess {
     ok: true;
     skills: string[];
     skillEntries: SkillEntry[];
+    skillCandidates?: SkillEntry[];
     sharedFileHashes: FileHashEntry[];
     managedSharedFileHashes?: ManagedFileHashEntry[];
     aliasMap: Map<string, string>;
@@ -78,6 +79,7 @@ export interface DiscoveredSourceMeta {
     listedAt: string;
     skills: string[];
     skillEntries: SkillEntry[];
+    skillCandidates?: SkillEntry[];
     sharedFileHashes: FileHashEntry[];
     managedSharedFileHashes?: ManagedFileHashEntry[];
     subagents?: SubagentDefinition[];

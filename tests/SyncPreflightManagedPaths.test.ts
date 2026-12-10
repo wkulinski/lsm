@@ -40,7 +40,7 @@ describe('SyncPreflightManagedPaths', () => {
 
         expect([...result.skillDirs]).toEqual([
             '.agents/skills/alpha',
-            '.agents/skills/group/beta',
+            '.agents/skills/beta',
         ]);
         expect([...result.sharedFiles]).toEqual([
             '.agents/skills/shared/common.md',

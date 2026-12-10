@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import PublishContextResolver from '../src/core/publish/PublishContextResolver';
-import { createTempDir } from './helpers';
+import { createTempDir, writeSkillMd } from './helpers';
 import type {
     BackendLike,
     LocalSkill,
@@ -105,7 +105,7 @@ describe('PublishContextResolver', () => {
         }
     });
 
-    test('returns noop result when managed skills are missing without explicit removal', () => {
+    test('returns noop and warns when the primary skills directory is empty', () => {
         const tempDir = createTempDir();
         const lockSource = createLockSource({
             skillEntries: [
@@ -119,12 +119,7 @@ describe('PublishContextResolver', () => {
         const resolver = createResolver({
             root: tempDir,
             lock,
-            localSkills: [
-                createLocalSkill(tempDir, {
-                    name: 'Beta',
-                    sourcePath: '.agents/skills/beta',
-                }),
-            ],
+            localSkills: [],
         });
 
         expect(resolver.prepare({
@@ -229,6 +224,9 @@ function createResolver({
     lock: LockData;
     localSkills: LocalSkill[];
 }): PublishContextResolver {
+    localSkills.forEach((skill) => {
+        writeSkillMd(skill.path, ['---', `name: ${skill.name}`, 'description: Local skill fixture', '---', ''].join('\n'));
+    });
     return new PublishContextResolver({
         backend: createBackend(root),
         manifestStore: {

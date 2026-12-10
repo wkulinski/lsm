@@ -8,6 +8,7 @@ import GitRunner from '../src/core/git/GitRunner';
 import SourceResolver from '../src/core/source/SourceResolver';
 import type { ResolvedSource } from '../src/core/types';
 import { createSubagentSourceRepository, subagentSourceFiles } from './fixtures/subagentSource';
+import { putRestoreFile, restoreSnapshot } from './fixtures/installationRestore';
 import { createTempDir } from './helpers';
 
 describe('subagent sync integration', () => {
@@ -181,6 +182,49 @@ describe('subagent sync integration', () => {
                 hash: { executable: false },
             });
             expect(lock.sources[sourceName].pluginEntries[0]?.hash.sha256).toEqual(expect.any(String));
+        }
+        finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('rejects a subagent shared file colliding with a flat skill member even with force', async () => {
+        const root = createTempDir();
+        const source = path.join(root, 'source');
+        const workspace = path.join(root, 'workspace');
+        const grouped = 'skills/group/_shared';
+        const shared = '.agents/skills/_shared/x.txt';
+        const lock = '{"schemaVersion":6,"agents":[],"sources":{}}\n';
+
+        try {
+            createSubagentSourceRepository(source);
+            putRestoreFile(source, `${grouped}/SKILL.md`, '---\nname: grouped\ndescription: Grouped skill fixture\n---\n');
+            putRestoreFile(source, `${grouped}/x.txt`, 'skill member');
+            putRestoreFile(source, shared, 'subagent shared member');
+            fs.appendFileSync(path.join(source, '.opencode/agent/reviewer.md.lsm.yaml'), `  - ${shared}\n`);
+            const runner = new GitRunner();
+            expect(runner.run(source, ['add', '.']).ok).toBe(true);
+            expect(runner.run(source, ['commit', '-m', 'add colliding grouped skill']).ok).toBe(true);
+            vi.spyOn(SourceResolver.prototype, 'resolve').mockReturnValue({
+                ok: true, handler: 'github', provider: 'github', url: source, ref: null, subpath: null, webUrl: source,
+            });
+            putRestoreFile(workspace, 'skills.json', JSON.stringify({
+                schemaVersion: 2,
+                agents: ['codex'],
+                subagents: ['opencode'],
+                sources: [{ source: 'local/mixed', skills: ['grouped'], subagents: ['reviewer'] }],
+            }));
+            putRestoreFile(workspace, 'skills.lock.json', lock);
+            const before = restoreSnapshot(workspace);
+
+            for (const force of [false, true]) {
+                const result = await createManager({ cwd: workspace }).runSync({ update: true, force });
+                expect(result.status).toBe('error');
+                expect(result).toHaveProperty('error', expect.stringContaining(
+                    `Managed destination collision at "${shared}": "local/mixed" (${grouped}/x.txt) and "local/mixed" (${shared}).`,
+                ));
+                expect(restoreSnapshot(workspace)).toEqual(before);
+            }
         }
         finally {
             fs.rmSync(root, { recursive: true, force: true });

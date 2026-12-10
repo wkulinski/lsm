@@ -104,9 +104,9 @@ export default class PublishContextResolver {
             return localSkillDirResult;
         }
 
-        const localSkills = this.discoverLocalSkills(localSkillDirResult.skillDir);
         const plan = this.buildPublishPlan({
-            localSkills,
+            localSkillDir: localSkillDirResult.skillDir,
+            localSkills: selectedNewSkills.length > 0 ? this.discoverLocalSkills(localSkillDirResult.skillDir) : new Map<string, LocalSkill>(),
             lock,
             lockSource: lockSourceResult.lockSource,
             targetSource: targetSource.source,
@@ -205,8 +205,9 @@ export default class PublishContextResolver {
     }
 
     public buildPublishPlan({
-        localSkills, lock, lockSource, targetSource, newSkills, removeSkills,
+        localSkillDir, localSkills, lock, lockSource, targetSource, newSkills, removeSkills,
     }: {
+        localSkillDir: string;
         localSkills: Map<string, LocalSkill>;
         lock: LockData;
         lockSource: LockSourceMeta;
@@ -218,6 +219,7 @@ export default class PublishContextResolver {
             projectRoot: this.backend.root,
             manifestStore: this.manifestStore,
         }).build({
+            localSkillDir,
             localSkills,
             lock,
             lockSource,
@@ -245,13 +247,7 @@ export default class PublishContextResolver {
             if (byAlias.has(skillName)) {
                 return;
             }
-            const localSkill = {
-                name: skill.name,
-                path: skill.path,
-                dirName: path.basename(skill.path),
-                sourcePath: this.pathMapper.normalizePosix(path.relative(this.backend.root, skill.path)),
-                sharedFiles: Array.isArray(skill.sharedFiles) ? skill.sharedFiles : [],
-            };
+            const localSkill = this.pathMapper.mapLocalSkill(this.backend.root, skill);
             byAlias.set(skillName, localSkill);
 
             const dirNameAlias = localSkill.dirName.toLowerCase();

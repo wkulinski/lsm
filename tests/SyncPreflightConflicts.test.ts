@@ -359,7 +359,7 @@ describe('SyncPreflightConflicts', () => {
         }
     });
 
-    test('does not match a target skill by name when its source path differs', () => {
+    test('reports deletion when a skill with the same name moves to another destination', () => {
         const scenario = createSkillConflictScenario({
             baseline: '# Original\n',
             local: '# Local\n',
@@ -371,7 +371,7 @@ describe('SyncPreflightConflicts', () => {
             expect(scenario.result.conflicts).toEqual([{
                 path: '.agents/skills/example/SKILL.md',
                 reason: 'modified-managed',
-                operation: 'overwrite',
+                operation: 'delete',
                 scope: 'skill-file',
                 source: 'upstream',
                 skill: 'Alpha',

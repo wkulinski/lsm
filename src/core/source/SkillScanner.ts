@@ -8,6 +8,16 @@ import type { SkillDefinition } from '../types/discovery';
 export interface DiscoveredSkills {
     skills: SkillDefinition[];
     aliasMap: Map<string, string>;
+    candidates?: SkillDefinition[];
+}
+
+export interface SkillScanSelection {
+    requested: string[] | null;
+}
+
+interface ScanContext extends SkillContext {
+    candidates?: Map<string, SkillDefinition>;
+    missingAliases?: Set<string>;
 }
 
 export default class SkillScanner {
@@ -36,7 +46,7 @@ export default class SkillScanner {
         this.skillFrontmatterParser = skillFrontmatterParser;
     }
 
-    public discover(basePath: string, subpath: string | null): DiscoveredSkills {
+    public discover(basePath: string, subpath: string | null, selection?: SkillScanSelection): DiscoveredSkills {
         const skills: SkillDefinition[] = [];
         const seen = new Set<string>();
         const aliasMap = new Map<string, string>();
@@ -50,21 +60,35 @@ export default class SkillScanner {
             return { skills, aliasMap };
         }
 
-        const addedRoot = this.collectIfSkillDir(searchPath, skills, seen, aliasMap, { basePath, searchPath });
-        if (addedRoot && !this.fullDepth) {
-            return { skills, aliasMap };
+        const context: ScanContext = {
+            basePath,
+            searchPath,
+            ...(selection ? { candidates: new Map<string, SkillDefinition>() } : {}),
+        };
+        const { candidates } = context;
+        const result = (): DiscoveredSkills => ({
+            skills,
+            aliasMap,
+            ...(candidates ? { candidates: [...candidates.values()] } : {}),
+        });
+        const missingAliases = (): Set<string> => new Set(
+            (selection?.requested ?? []).map(name => name.toLowerCase()).filter(name => !aliasMap.has(name)),
+        );
+        const addedRoot = this.collectIfSkillDir(searchPath, skills, seen, aliasMap, context);
+        if (!addedRoot || this.fullDepth) {
+            this.discoverInPriorityDirs(searchPath, skills, seen, aliasMap, context);
         }
 
-        this.discoverInPriorityDirs(searchPath, skills, seen, aliasMap, { basePath, searchPath });
-
-        if (skills.length === 0 || this.fullDepth) {
-            const allSkillDirs = this.findSkillDirs(searchPath);
-            allSkillDirs.forEach((skillDir) => {
-                this.collectIfSkillDir(skillDir, skills, seen, aliasMap, { basePath, searchPath });
-            });
+        const fullScan = this.fullDepth || (!addedRoot && skills.length === 0);
+        const missing = missingAliases();
+        if (fullScan || missing.size > 0) {
+            const deepContext = selection?.requested && !this.fullDepth
+                ? { ...context, missingAliases: missing }
+                : context;
+            this.findSkillDirs(searchPath).forEach(skillDir => this.collectIfSkillDir(skillDir, skills, seen, aliasMap, deepContext));
         }
 
-        return { skills, aliasMap };
+        return result();
     }
 
     public discoverInPriorityDirs(
@@ -72,7 +96,7 @@ export default class SkillScanner {
         skills: SkillDefinition[],
         seen: Set<string>,
         aliasMap: Map<string, string>,
-        context: SkillContext,
+        context: ScanContext,
     ): void {
         const prioritySearchDirs = this.prioritySearchDirs(searchPath);
         prioritySearchDirs.forEach((dir) => {
@@ -85,7 +109,7 @@ export default class SkillScanner {
         skills: SkillDefinition[],
         seen: Set<string>,
         aliasMap: Map<string, string>,
-        context: SkillContext,
+        context: ScanContext,
     ): void {
         let entries: fs.Dirent[];
         try {
@@ -109,7 +133,7 @@ export default class SkillScanner {
         skills: SkillDefinition[],
         seen: Set<string>,
         aliasMap: Map<string, string>,
-        context: SkillContext,
+        context: ScanContext,
     ): boolean {
         if (hasSymlinkInPath(skillDir, context.basePath)) {
             return false;
@@ -117,9 +141,19 @@ export default class SkillScanner {
         if (!this.hasSkillMd(skillDir)) {
             return false;
         }
-        const skill = this.parseSkillMd(skillDir, context);
+        const directoryName = path.basename(skillDir).toLowerCase();
+        const { missingAliases } = context;
+        const skill = this.parseSkillMd(skillDir, {
+            ...context,
+            matchesName: missingAliases && ((name: string): boolean =>
+                missingAliases.has(name.toLowerCase()) || missingAliases.has(directoryName)),
+        });
         if (!skill) {
             return false;
+        }
+        const name = skill.name.toLowerCase();
+        if (name && context.candidates && !context.candidates.has(skill.path)) {
+            context.candidates.set(skill.path, skill);
         }
         this.addSkill(skill, skills, seen, aliasMap);
         return true;

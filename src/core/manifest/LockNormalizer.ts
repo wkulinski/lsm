@@ -61,6 +61,7 @@ export default class LockNormalizer {
 
         return {
             schemaVersion: LOCK_SCHEMA_VERSION,
+            ...(record.skillLayout === 'flat' ? { skillLayout: 'flat' as const } : {}),
             agents,
             subagents,
             sources,

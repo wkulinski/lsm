@@ -6,7 +6,7 @@ import SyncPreflightConflicts from './SyncPreflightConflicts';
 import RemovalPhase from './RemovalPhase';
 import SyncSharedFiles from './SyncSharedFiles';
 import SubagentSyncPhase from './SubagentSyncPhase';
-import SubagentManagedFileAdapter from '../subagents/SubagentManagedFileAdapter';
+import SyncDestinations from './SyncDestinations';
 import type {
     BackendLike,
     DiscoveredSources,
@@ -40,7 +40,11 @@ export default class SyncAdapter {
         return new SyncDiscovery({ backend: this.backend }).discover(manifest, options);
     }
 
-    public assertNoConflicts(discovered: DiscoveredSources): void {
+    public assertNoConflicts(discovered: DiscoveredSources, manifest: ManifestData): void {
+        const destinations = new SyncDestinations({ backend: this.backend });
+        const ownership = destinations.collect(manifest, discovered, true);
+        ownership.validate();
+        destinations.assertSafe(ownership);
         new SyncDiscoveryConflicts().assertNoConflicts(discovered);
     }
 
@@ -51,16 +55,18 @@ export default class SyncAdapter {
     public collectLocalChangeConflicts(
         { manifest, lock, discovered, plan }: { manifest: ManifestData; lock: LockData; discovered: DiscoveredSources; plan?: Partial<SyncPlan> },
     ): { ok: boolean; error?: string; conflicts: SyncPreflightConflict[] } {
-        const legacyPreflight: SyncPreflight = manifest.agents.length > 0
+        new RemovalPhase({ backend: this.backend }).assertRemovable({ manifest, lock, discovered });
+        const skillPreflight: SyncPreflight = manifest.agents.length > 0 || lock.agents.length > 0
             ? new SyncPreflightConflicts({ backend: this.backend }).collectLocalChangeConflicts({ manifest, lock, discovered, plan })
             : { ok: true, conflicts: [] };
-        if (!legacyPreflight.ok) {
-            return legacyPreflight;
+        if (!skillPreflight.ok) {
+            return skillPreflight;
         }
 
-        const conflicts = [...legacyPreflight.conflicts];
-        if ((manifest.subagents ?? []).length > 0) {
-            const subagentPlan = new SubagentSyncPhase({ root: this.backend.root }).plan({ lock, discovered });
+        const conflicts = [...skillPreflight.conflicts];
+        if ((manifest.subagents ?? []).length > 0 || (lock.subagents ?? []).length > 0) {
+            const retainedPaths = new SyncDestinations({ backend: this.backend }).collect(manifest, discovered).retainedPaths();
+            const subagentPlan = new SubagentSyncPhase({ root: this.backend.root }).plan({ lock, discovered, retainedPaths });
             if (!subagentPlan.ok) {
                 conflicts.push({
                     path: 'subagents',
@@ -71,38 +77,13 @@ export default class SyncAdapter {
                     skill: null,
                 });
             }
-
-            const subagentDeclarations = new SubagentManagedFileAdapter();
-            Object.entries(discovered).forEach(([subagentSource, meta]) => {
-                subagentDeclarations.declarations({
-                    source: subagentSource,
-                    subagents: meta.subagents ?? [],
-                    plugins: meta.plugins ?? [],
-                    sharedFiles: meta.subagentSharedFiles ?? [],
-                }).filter(declaration => declaration.targetPath.startsWith('.agents/skills/_shared/'))
-                    .forEach((declaration) => {
-                        Object.entries(discovered).forEach(([skillSource, skillMeta]) => {
-                            const sharedPath = (skillMeta.managedSharedFileHashes ?? []).find(entry => entry.path === declaration.targetPath);
-                            if (sharedPath && skillSource !== subagentSource) {
-                                conflicts.push({
-                                    path: declaration.targetPath,
-                                    reason: 'managed-file-ownership-conflict',
-                                    operation: 'overwrite',
-                                    scope: 'shared',
-                                    source: skillSource,
-                                    skill: null,
-                                });
-                            }
-                        });
-                    });
-            });
         }
 
         return { ok: true, conflicts };
     }
 
-    public removePhase(plan: SyncPlan): SyncRemovalSummary {
-        return new RemovalPhase({ backend: this.backend }).removePhase(plan);
+    public removePhase(plan: SyncPlan, { lock, manifest, discovered }: { lock: LockData; manifest: ManifestData; discovered: DiscoveredSources }): SyncRemovalSummary {
+        return new RemovalPhase({ backend: this.backend }).removePhase(plan, { lock, manifest, discovered });
     }
 
     public addPhase(discovered: DiscoveredSources, agents: string[]): { installs: SyncInstallResult[]; addFailed: boolean } {
@@ -113,10 +94,16 @@ export default class SyncAdapter {
         return new SyncSharedFiles({
             backend: this.backend,
             manifestStore: this.manifestStore,
-        }).syncSharedFilesPhase({ manifest, lock, discovered });
+        }).syncSharedFilesPhase({
+            manifest,
+            lock,
+            discovered,
+            retainedPaths: new SyncDestinations({ backend: this.backend }).collect(manifest, discovered).retainedPaths(),
+        });
     }
 
-    public syncSubagentsPhase({ lock, discovered, force = false }: { lock: LockData; discovered: DiscoveredSources; force?: boolean }): SubagentSyncResult {
-        return new SubagentSyncPhase({ root: this.backend.root }).synchronize({ lock, discovered, force });
+    public syncSubagentsPhase({ lock, manifest, discovered, force = false }: { lock: LockData; manifest: ManifestData; discovered: DiscoveredSources; force?: boolean }): SubagentSyncResult {
+        const retainedPaths = new SyncDestinations({ backend: this.backend }).collect(manifest, discovered).retainedPaths();
+        return new SubagentSyncPhase({ root: this.backend.root }).synchronize({ lock, discovered, force, retainedPaths });
     }
 }

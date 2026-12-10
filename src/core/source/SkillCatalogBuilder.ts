@@ -16,14 +16,7 @@ export interface SkillCatalog {
 
 export default class SkillCatalogBuilder {
     public build(basePath: string, skills: SkillDefinition[]): SkillCatalog {
-        const skillEntries = skills
-            .map(skill => ({
-                name: skill.name,
-                sourcePath: toPosixPath(path.relative(basePath, skill.path)),
-                sharedFiles: this.sortUniq(skill.sharedFiles),
-                hash: Hashing.hashDirectory(skill.path),
-            }))
-            .sort((a, b) => a.name.localeCompare(b.name));
+        const skillEntries = this.buildSkillEntries(basePath, skills);
 
         const sharedFileHashes = this.sortUniq(
             skillEntries.flatMap(entry => entry.sharedFiles),
@@ -38,6 +31,15 @@ export default class SkillCatalogBuilder {
             sharedFileHashes,
             managedSharedFileHashes,
         };
+    }
+
+    public buildSkillEntries(basePath: string, skills: SkillDefinition[]): SkillEntry[] {
+        return skills.map(skill => ({
+            name: skill.name,
+            sourcePath: toPosixPath(path.relative(basePath, skill.path)),
+            sharedFiles: this.sortUniq(skill.sharedFiles),
+            hash: Hashing.hashDirectory(skill.path),
+        })).sort((a, b) => a.name.localeCompare(b.name));
     }
 
     public hashSharedFile(basePath: string, sharedFilePath: string): FileHashEntry {

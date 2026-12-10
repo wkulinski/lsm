@@ -88,6 +88,7 @@ export interface LockSourceMeta {
 
 export interface LockData {
     schemaVersion: number;
+    skillLayout?: 'flat';
     agents: string[];
     subagents?: string[];
     sources: { [key: string]: LockSourceMeta };

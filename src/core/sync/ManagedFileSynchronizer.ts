@@ -177,8 +177,8 @@ export default class ManagedFileSynchronizer {
         };
     }
 
-    public apply(plan: ManagedFilePlan): void {
-        this.journal.apply({ writes: plan.files, removals: plan.removals });
+    public apply(plan: ManagedFilePlan, preserveDirectories?: readonly string[]): void {
+        this.journal.apply({ writes: plan.files, removals: plan.removals, preserveDirectories });
     }
 
     public planGuarded(files: GuardedFileWrite[], removals: string[], evidence?: ReadonlyMap<string, ManagedFileObservation>): GuardedFilePlan {
@@ -189,12 +189,12 @@ export default class ManagedFileSynchronizer {
         return this.journal.beginGuarded(stagingDirectory, operationId);
     }
 
-    public synchronize(input: Parameters<ManagedFileSynchronizer['plan']>[0]): ManagedFilePlan {
+    public synchronize(input: Parameters<ManagedFileSynchronizer['plan']>[0], preserveDirectories?: readonly string[]): ManagedFilePlan {
         const planned = this.plan(input);
         if (!planned.ok) {
             throw new Error(planned.error);
         }
-        this.apply(planned.plan);
+        this.apply(planned.plan, preserveDirectories);
         return planned.plan;
     }
 

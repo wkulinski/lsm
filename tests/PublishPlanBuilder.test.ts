@@ -36,6 +36,7 @@ describe('PublishPlanBuilder', () => {
             const builder = createBuilder(tempDir, lock);
 
             const plan = builder.build({
+                localSkillDir: path.join(tempDir, '.agents/skills'),
                 localSkills: createLocalSkills(tempDir, [
                     createLocalSkill({
                         name: 'Alpha',
@@ -109,6 +110,7 @@ describe('PublishPlanBuilder', () => {
             const builder = createBuilder(tempDir, lock);
 
             const plan = builder.build({
+                localSkillDir: path.join(tempDir, '.agents/skills'),
                 localSkills: createLocalSkills(tempDir, [
                     createLocalSkill({
                         name: 'Beta',
@@ -166,6 +168,7 @@ describe('PublishPlanBuilder', () => {
             const builder = createBuilder(tempDir, lock);
 
             const plan = builder.build({
+                localSkillDir: path.join(tempDir, '.agents/skills'),
                 localSkills: createLocalSkills(tempDir, [createLocalSkill({
                     name: 'Alpha',
                     sourcePath: skillPath,
@@ -203,6 +206,38 @@ describe('PublishPlanBuilder', () => {
         }
     });
 
+    test('reads the managed declaration and shared metadata from its exact flat path', () => {
+        const tempDir = createTempDir();
+        const localSkillDir = path.join(tempDir, '.agents/skills');
+        try {
+            const sharedFilePath = '.agents/skills/shared/ref.md';
+            writeFile(path.join(tempDir, sharedFilePath), '# Shared\n');
+            const localSkills = createLocalSkills(tempDir, [
+                createLocalSkill({ name: 'beta', sourcePath: '.agents/skills/alpha' }),
+                createLocalSkill({ name: 'alpha', sourcePath: '.agents/skills/z', sharedFiles: [sharedFilePath] }),
+            ]);
+            const lockSource = createLockSource({
+                skillEntries: [
+                    createSkillEntry({ name: 'alpha', sourcePath: 'skills/first/z' }),
+                    createSkillEntry({ name: 'beta', sourcePath: 'skills/second/alpha' }),
+                ],
+            });
+            const lock = createLock({ sources: { upstream: lockSource } });
+            const plan = createBuilder(tempDir, lock).build({
+                localSkillDir, localSkills, lock, lockSource, targetSource: 'upstream', newSkills: [], removeSkills: [],
+            });
+            expect(plan.errors).toEqual([]);
+            expect(plan.items).toEqual([
+                { type: 'directory', localPath: path.join(localSkillDir, 'z'), targetPath: 'skills/first/z' },
+                { type: 'directory', localPath: path.join(localSkillDir, 'alpha'), targetPath: 'skills/second/alpha' },
+                { type: 'file', localPath: path.join(tempDir, sharedFilePath), targetPath: 'skills/shared/ref.md', isSharedFile: true },
+            ]);
+        }
+        finally {
+            fs.rmSync(tempDir, { recursive: true, force: true });
+        }
+    });
+
     test('rejects a managed entry that points at the source skills root', () => {
         const tempDir = createTempDir();
 
@@ -217,6 +252,7 @@ describe('PublishPlanBuilder', () => {
             const builder = createBuilder(tempDir, lock);
 
             const plan = builder.build({
+                localSkillDir: path.join(tempDir, '.agents/skills'),
                 localSkills: createLocalSkills(tempDir, [createLocalSkill({
                     name: 'Other',
                     sourcePath: '.agents/skills/other',
@@ -231,7 +267,7 @@ describe('PublishPlanBuilder', () => {
             expect(plan.items).toEqual([]);
             expect(plan.deleteItems).toEqual([]);
             expect(plan.errors).toEqual([
-                'Managed skill "Root Skill" resolves to the source skills root and cannot be published or removed.',
+                'Managed skill "Root Skill" resolves to the source skills root or an unsafe path and cannot be published or removed.',
             ]);
         }
         finally {
@@ -271,6 +307,7 @@ describe('PublishPlanBuilder', () => {
             const builder = createBuilder(tempDir, lock);
 
             const plan = builder.build({
+                localSkillDir: path.join(tempDir, '.agents/skills'),
                 localSkills: createLocalSkills(tempDir, [
                     createLocalSkill({
                         name: 'Alpha',
@@ -318,6 +355,7 @@ describe('PublishPlanBuilder', () => {
             const builder = createBuilder(tempDir, lock);
 
             const plan = builder.build({
+                localSkillDir: path.join(tempDir, '.agents/skills'),
                 localSkills: createLocalSkills(tempDir, [
                     createLocalSkill({
                         name: 'Beta',
@@ -364,6 +402,13 @@ function createManifestStore(lock: LockData): PublishPlanBuilderManifestStore {
 }
 
 function createLocalSkills(projectRoot: string, skills: LocalSkill[]): Map<string, LocalSkill> {
+    skills.forEach((skill) => {
+        const frontmatter = ['---', `name: ${skill.name}`, `description: Fixture for ${skill.name}`];
+        if (skill.sharedFiles.length > 0) {
+            frontmatter.push('shared_files:', ...skill.sharedFiles.map(file => `  - ${path.posix.relative('.agents/skills', file)}`));
+        }
+        writeFile(path.join(projectRoot, skill.sourcePath, 'SKILL.md'), [...frontmatter, '---', ''].join('\n'));
+    });
     return new Map(skills.map(skill => [
         skill.name.toLowerCase(),
         {

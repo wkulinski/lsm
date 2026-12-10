@@ -123,7 +123,9 @@ describe('shared files inside managed skill trees', () => {
         meta.pluginEntries = [];
         meta.sharedEntries = [{ sourcePath: restoreHelper, targetPath: restoreHelper, owners: ['skill:Beta'], hash: { sha256: hash.sha256, executable: false } }];
         fixture.a.sources['other/source'] = meta;
-        expect(() => InstallationInventory.fromLock(fixture.workspace, fixture.a)).toThrow('Incompatible installation owners');
+        expect(() => InstallationInventory.fromLock(fixture.workspace, fixture.a)).toThrow(
+            `Managed destination collision at "${restoreHelper}": "${restoreSource}" (${restoreHelper}) and "other/source" (${restoreHelper}).`,
+        );
     });
 
     test('still validates the source tree when SKILL.md is also shared', async () => {

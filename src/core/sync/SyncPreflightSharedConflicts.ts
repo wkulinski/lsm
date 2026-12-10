@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { hasSymlinkInPath } from '../filesystem/PathUtils';
 import Hashing from '../shared/Hashing';
 import SyncPathMapper from './SyncPathMapper';
 import type SyncPreflightConflictSet from './SyncPreflightConflictSet';
@@ -11,34 +12,30 @@ import type {
 } from '../types';
 
 export default class SyncPreflightSharedConflicts {
+    private readonly root: string;
     private readonly pathMapper: SyncPathMapper;
 
     public constructor({ backend, pathMapper }: { backend: BackendLike; pathMapper?: SyncPathMapper }) {
+        this.root = backend.root;
         this.pathMapper = pathMapper ?? new SyncPathMapper({ backend });
     }
 
     public collectSharedFileConflictsForSource({
         source,
         skillEntries,
-        targetSkillEntries,
         baselineSharedFileHashes,
-        targetSharedFileHashes,
+        targetFiles,
         sourceSkillsRootPrefix,
-        allAgentSkillDirs,
-        currentDirSet,
-        newManagedPathSet,
+        oldAgentSkillDirs,
         oldManagedPathSet,
         conflictSet,
     }: {
         source: string;
         skillEntries: SkillEntry[];
-        targetSkillEntries: SkillEntry[];
         baselineSharedFileHashes: ManagedFileHashEntry[];
-        targetSharedFileHashes: ManagedFileHashEntry[];
+        targetFiles: ReadonlyMap<string, { sha256?: string; executable?: boolean | null }>;
         sourceSkillsRootPrefix: string | undefined;
-        allAgentSkillDirs: string[];
-        currentDirSet: Set<string>;
-        newManagedPathSet: Set<string>;
+        oldAgentSkillDirs: string[];
         oldManagedPathSet: Set<string>;
         conflictSet: SyncPreflightConflictSet;
     }): void {
@@ -47,47 +44,36 @@ export default class SyncPreflightSharedConflicts {
                 .map(entry => [entry.path.trim(), entry.hash] as const)
                 .filter(([filePath, hash]) => Boolean(filePath && hash.sha256)),
         );
-        const targetSharedFileHashMap = new Map<string, { sha256: string; executable: boolean }>(
-            targetSharedFileHashes
-                .map(entry => [entry.path.trim(), entry.hash] as const)
-                .filter(([filePath, hash]) => Boolean(filePath && hash.sha256)),
-        );
         const oldSharedFiles = new Set([
             ...baselineSharedFileHashMap.keys(),
             ...this.pathMapper.collectSharedFilesFromSkillEntries(skillEntries),
         ]);
-        const sourceSharedFiles = new Set([
-            ...oldSharedFiles,
-            ...targetSharedFileHashMap.keys(),
-            ...this.pathMapper.collectSharedFilesFromSkillEntries(targetSkillEntries),
-        ]);
 
-        sourceSharedFiles.forEach((sourceSharedFilePath) => {
+        oldSharedFiles.forEach((sourceSharedFilePath) => {
             const relativePath = this.pathMapper.relativeToSkillsRoot(sourceSharedFilePath, sourceSkillsRootPrefix);
             if (!relativePath) {
                 return;
             }
 
-            allAgentSkillDirs.forEach((agentSkillDir) => {
+            oldAgentSkillDirs.forEach((agentSkillDir) => {
                 const localSharedFilePath = path.resolve(agentSkillDir, relativePath);
                 if (!this.pathMapper.isPathInsideRoot(localSharedFilePath)) {
                     return;
                 }
 
                 const localSharedFileRelative = this.pathMapper.toProjectRelativePath(localSharedFilePath);
-                if (oldSharedFiles.has(sourceSharedFilePath)) {
-                    oldManagedPathSet.add(localSharedFileRelative);
+                oldManagedPathSet.add(localSharedFileRelative);
+                if (hasSymlinkInPath(localSharedFilePath, this.root)) {
+                    throw new Error(`Managed shared file contains a symbolic link or invalid parent: ${localSharedFileRelative}`);
                 }
 
                 if (!fs.existsSync(localSharedFilePath)) {
                     return;
                 }
 
-                const operation = currentDirSet.has(agentSkillDir) && newManagedPathSet.has(localSharedFileRelative)
-                    ? 'overwrite'
-                    : 'delete';
+                const targetHash = targetFiles.get(localSharedFileRelative);
+                const operation = targetHash ? 'overwrite' : 'delete';
                 const baselineHash = baselineSharedFileHashMap.get(sourceSharedFilePath);
-                const targetHash = targetSharedFileHashMap.get(sourceSharedFilePath);
 
                 const stat = fs.statSync(localSharedFilePath);
                 if (!stat.isFile()) {
@@ -106,7 +92,8 @@ export default class SyncPreflightSharedConflicts {
                     sha256: Hashing.sha256File(localSharedFilePath),
                     executable: (stat.mode & 0o111) !== 0,
                 };
-                if (targetHash && this.sameHash(targetHash, currentHash)) {
+                if (targetHash?.sha256 === currentHash.sha256
+                    && (targetHash.executable ?? baselineHash?.executable ?? currentHash.executable) === currentHash.executable) {
                     return;
                 }
                 if (!baselineHash) {

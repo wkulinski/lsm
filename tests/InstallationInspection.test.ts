@@ -393,15 +393,18 @@ describe('locked installation inspection', () => {
         lock.sources.other = { ...lock.sources[source], skillEntries: [skill('Beta', 'beta')], subagentEntries: [], pluginEntries: [], sharedEntries: [{
             sourcePath: sharedPath, targetPath: sharedPath, hash: { sha256: digest('shared'), executable: true }, owners: ['skill:Beta'],
         }] };
-        expect(() => InstallationInventory.fromLock(root, lock)).toThrow('Incompatible installation owners');
+        const collision = `Managed destination collision at "${sharedPath}": "${source}" (${sharedPath}) and "other" (${sharedPath}).`;
+        expect(() => InstallationInventory.fromLock(root, lock)).toThrow(collision);
         first(lock.sources.other.sharedEntries).hash.sha256 = digest('different');
-        expect(() => InstallationInventory.fromLock(root, lock)).toThrow('Incompatible installation owners');
+        expect(() => InstallationInventory.fromLock(root, lock)).toThrow(collision);
         first(lock.sources.other.sharedEntries).hash = { sha256: digest('shared'), executable: false };
-        expect(() => InstallationInventory.fromLock(root, lock)).toThrow('Incompatible installation owners');
+        expect(() => InstallationInventory.fromLock(root, lock)).toThrow(collision);
     });
 
     test('rejects incompatible file/directory targets within one lock', () => {
-        expect(() => pluginInventory(root, { 'node': 'file', 'node/child': 'child' })).toThrow('overlaps ancestor file');
+        expect(() => pluginInventory(root, { 'node': 'file', 'node/child': 'child' })).toThrow(
+            /Managed destination collision at "\.opencode\/plugins\/node".*\(\.opencode\/plugins\/node\/child\)/,
+        );
     });
 
     test('classifies validated internal baseline content and preserves all drift paths', () => {

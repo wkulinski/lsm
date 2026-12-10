@@ -1,9 +1,12 @@
+import path from 'node:path';
+
 import SyncPreflightConflictSet from './SyncPreflightConflictSet';
 import SyncPreflightManagedPaths from './SyncPreflightManagedPaths';
 import SyncPreflightSharedConflicts from './SyncPreflightSharedConflicts';
 import SyncPreflightSkillConflicts from './SyncPreflightSkillConflicts';
 import SyncPreflightUnmanagedConflicts from './SyncPreflightUnmanagedConflicts';
 import SyncPathMapper from './SyncPathMapper';
+import SyncDestinations from './SyncDestinations';
 import { lockManagedSharedFileHashes } from '../manifest/lockMappers';
 import type {
     BackendLike,
@@ -47,21 +50,17 @@ export default class SyncPreflightConflicts {
     }
 
     public collectLocalChangeConflicts(
-        { manifest, lock, discovered, plan }: { manifest: ManifestData; lock: LockData; discovered: DiscoveredSources; plan?: Partial<SyncPlan> },
+        { manifest, lock, discovered }: { manifest: ManifestData; lock: LockData; discovered: DiscoveredSources; plan?: Partial<SyncPlan> },
     ): { ok: boolean; error?: string; conflicts: SyncPreflightConflict[] } {
-        const currentDirsResult = this.backend.resolveAgentProjectSkillDirs(manifest.agents);
-        if (!currentDirsResult.ok) {
-            return { ok: false, error: currentDirsResult.error, conflicts: [] };
-        }
-
-        const unionAgents = Array.isArray(plan?.agentsUnion) && plan.agentsUnion.length > 0
-            ? plan.agentsUnion
-            : manifest.agents;
-        const unionDirsResult = this.backend.resolveAgentProjectSkillDirs(unionAgents);
-        const currentAgentSkillDirs = currentDirsResult.dirs;
-        const allAgentSkillDirs = unionDirsResult.ok ? unionDirsResult.dirs : currentAgentSkillDirs;
-        const currentDirSet = new Set(currentAgentSkillDirs);
-        const removedSkills = new Set((plan?.skillsRemoved ?? []).map(skillName => skillName.toLowerCase()));
+        const destinations = new SyncDestinations({ backend: this.backend });
+        const currentAgentSkillDirs = destinations.skillRoots(manifest.agents);
+        const oldAgentSkillDirs = destinations.skillRoots(lock.agents);
+        const target = destinations.collect(manifest, discovered);
+        const targetSkills = new Map(
+            Object.values(discovered).flatMap(meta => meta.skillEntries.flatMap(entry =>
+                currentAgentSkillDirs.map(dir => [destinations.skillDirectory(dir, entry), entry] as const),
+            )),
+        );
 
         const newManagedLocalPaths = this.managedPaths.collectNewManagedLocalPaths({
             discovered,
@@ -74,32 +73,25 @@ export default class SyncPreflightConflicts {
 
         Object.entries(lock.sources).forEach(([source, sourceMeta]) => {
             const skillEntries = Array.isArray(sourceMeta.skillEntries) ? sourceMeta.skillEntries : [];
-            const targetSourceMeta = Object.hasOwn(discovered, source)
-                ? discovered[source]
-                : null;
-            const targetSkillEntries = targetSourceMeta && Array.isArray(targetSourceMeta.skillEntries)
-                ? targetSourceMeta.skillEntries
-                : [];
             const sourceSkillsRoot = this.pathMapper.resolveSourceSkillsRootPrefix(skillEntries);
             if (!sourceSkillsRoot.ok) {
                 return;
             }
 
             skillEntries.forEach((entry) => {
-                const relativePath = this.pathMapper.relativeToSkillsRoot(entry.sourcePath, sourceSkillsRoot.prefix);
+                const relativePath = this.pathMapper.skillDirectoryName(entry.sourcePath, sourceSkillsRoot.prefix);
                 if (!relativePath) {
                     return;
                 }
 
-                allAgentSkillDirs.forEach((agentSkillDir) => {
+                oldAgentSkillDirs.forEach((agentSkillDir) => {
+                    const targetPath = this.pathMapper.toProjectRelativePath(path.resolve(agentSkillDir, relativePath));
                     this.skillConflicts.collectSkillDirectoryConflictsForAgent({
                         source,
                         entry,
-                        targetEntry: targetSkillEntries.find(target => target.sourcePath === entry.sourcePath),
+                        targetEntry: targetSkills.get(targetPath),
                         agentSkillDir,
                         relativePath,
-                        removedSkills,
-                        currentDirSet,
                         oldManagedPathSet,
                         conflictSet,
                     });
@@ -109,18 +101,10 @@ export default class SyncPreflightConflicts {
             this.sharedConflicts.collectSharedFileConflictsForSource({
                 source,
                 skillEntries,
-                targetSkillEntries,
                 baselineSharedFileHashes: lockManagedSharedFileHashes(sourceMeta),
-                targetSharedFileHashes: targetSourceMeta
-                    ? (targetSourceMeta.managedSharedFileHashes ?? targetSourceMeta.sharedFileHashes.map(entry => ({
-                        path: entry.path,
-                        hash: { sha256: entry.sha256, executable: false },
-                    })))
-                    : [],
+                targetFiles: target.files,
                 sourceSkillsRootPrefix: sourceSkillsRoot.prefix,
-                allAgentSkillDirs,
-                currentDirSet,
-                newManagedPathSet,
+                oldAgentSkillDirs,
                 oldManagedPathSet,
                 conflictSet,
             });

@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import Hashing from '../shared/Hashing';
 import SyncPathMapper from './SyncPathMapper';
 import type SyncPreflightConflictSet from './SyncPreflightConflictSet';
 import type { BackendLike } from '../types';
@@ -38,13 +37,7 @@ export default class SyncPreflightUnmanagedConflicts {
             }
 
             const stat = fs.statSync(absolutePath);
-            if (stat.isDirectory()) {
-                const currentHash = Hashing.hashDirectory(absolutePath);
-                if (!currentHash || currentHash.files.length === 0) {
-                    return;
-                }
-            }
-            else if (!stat.isFile()) {
+            if (!stat.isDirectory() && !stat.isFile()) {
                 return;
             }
 

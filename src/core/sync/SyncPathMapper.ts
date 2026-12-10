@@ -47,6 +47,10 @@ export default class SyncPathMapper {
         return this.sourcePathMapper.relativeToSkillsRoot(sourcePath, skillsRootPrefix);
     }
 
+    public skillDirectoryName(sourcePath: string, skillsRootPrefix?: string): string | null {
+        return this.sourcePathMapper.skillDirectoryName(sourcePath, skillsRootPrefix);
+    }
+
     public mapSourceSharedFilesToLocalPaths(
         { sourcePaths, sourceMeta, agentSkillDirs }: { sourcePaths: string[]; sourceMeta: LockSourceMeta; agentSkillDirs: string[] },
     ): string[] {

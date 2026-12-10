@@ -32,7 +32,7 @@ export default class SyncPreflightManagedPaths {
             }
 
             skillEntries.forEach((entry) => {
-                const relativePath = this.pathMapper.relativeToSkillsRoot(entry.sourcePath, sourceSkillsRoot.prefix);
+                const relativePath = this.pathMapper.skillDirectoryName(entry.sourcePath, sourceSkillsRoot.prefix);
                 if (!relativePath) {
                     return;
                 }

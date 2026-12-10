@@ -25,7 +25,7 @@ export class SkillsManager {
 
     public async runSync(options: SyncCommandOptions = {}): Promise<SyncCommandResult> {
         const report = options.report ?? this.options.report;
-        const runtimeResult = this.runtimeFactory.createRuntime();
+        const runtimeResult = this.runtimeFactory.createRuntime({ deferLock: options.update === true });
         if ('status' in runtimeResult) {
             return runtimeResult;
         }

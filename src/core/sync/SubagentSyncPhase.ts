@@ -16,6 +16,13 @@ export interface SubagentSyncPlanFailure {
 
 export type SubagentSyncPlanResult = SubagentSyncPlanSuccess | SubagentSyncPlanFailure;
 
+interface SubagentSyncInput {
+    lock: LockData;
+    discovered: DiscoveredSources;
+    force?: boolean;
+    retainedPaths?: ReadonlySet<string>;
+}
+
 export default class SubagentSyncPhase {
     private readonly synchronizer: ManagedFileSynchronizer;
     private readonly adapter: SubagentManagedFileAdapter;
@@ -29,7 +36,7 @@ export default class SubagentSyncPhase {
         this.adapter = adapter ?? new SubagentManagedFileAdapter();
     }
 
-    public plan({ lock, discovered, force = false }: { lock: LockData; discovered: DiscoveredSources; force?: boolean }): SubagentSyncPlanResult {
+    public plan({ lock, discovered, force = false, retainedPaths }: SubagentSyncInput): SubagentSyncPlanResult {
         const declarations = Object.entries(discovered).flatMap(([source, meta]) => this.adapter.declarations({
             source,
             subagents: meta.subagents ?? [],
@@ -57,7 +64,8 @@ export default class SubagentSyncPhase {
                 .filter(entry => entry.owners.some(owner => owner.startsWith('subagent:')))
                 .forEach((entry) => {
                     baselines.push({ targetPath: entry.targetPath, hash: entry.hash });
-                    if (!newTargets.has(entry.targetPath) && !entry.owners.some(owner => owner.startsWith('skill:'))) {
+                    if (!newTargets.has(entry.targetPath)
+                        && !(retainedPaths?.has(entry.targetPath) ?? entry.owners.some(owner => owner.startsWith('skill:')))) {
                         removals.add(entry.targetPath);
                     }
                 });
@@ -77,8 +85,9 @@ export default class SubagentSyncPhase {
         return { ok: true, plan: planned.plan, result };
     }
 
-    public synchronize({ lock, discovered, force = false }: { lock: LockData; discovered: DiscoveredSources; force?: boolean }): SubagentSyncResult {
-        const planned = this.plan({ lock, discovered, force });
+    public synchronize(input: SubagentSyncInput): SubagentSyncResult {
+        const { lock, discovered } = input;
+        const planned = this.plan(input);
         if (!planned.ok) {
             const plugins = this.pluginSummary({ discovered, lock });
             return {

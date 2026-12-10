@@ -86,6 +86,18 @@ lsm sync
 
 Later, `lsm sync --update` pulls the current upstream and refreshes the lock.
 
+Grouped skills install directly under each agent's skills directory. A skill
+from `skills/productivity/grilling` goes to `.agents/skills/grilling` for Codex
+and `.claude/skills/grilling` for Claude Code. The lock keeps the full upstream
+path and commit, and `lsm publish` uses that upstream path.
+
+If two selected skills have the same directory name, rename one upstream or
+deselect one. A shared file from another origin inside a skill directory also
+stops sync before writes, including for direct-child skills. Rename the shared
+path or deselect one of the skills to resolve it. Relative links that leave the
+skill directory may need updating upstream. Directories left by earlier nested
+installs are unmanaged and must be removed manually.
+
 Next: [use it in your own project](docs/usage.md#set-up-for-yourself).
 
 ## What LSM manages

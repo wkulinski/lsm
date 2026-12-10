@@ -1,7 +1,7 @@
 import GitSourceClient from './GitSourceClient';
 import SkillCatalogBuilder from './SkillCatalogBuilder';
 import SkillFrontmatterParser from './SkillFrontmatterParser';
-import SkillScanner, { type DiscoveredSkills } from './SkillScanner';
+import SkillScanner, { type DiscoveredSkills, type SkillScanSelection } from './SkillScanner';
 import SharedFileCollector from './SharedFileCollector';
 import SourceResolver from './SourceResolver';
 import SourceWorkspace, { type SourceWorkspaceHandle } from './SourceWorkspace';
@@ -69,8 +69,8 @@ export default class SkillDiscovery {
         );
     }
 
-    public listSkillsInWorkspace(source: string, workspace: SourceWorkspaceHandle): ListSkillsSuccess | FailureResult {
-        const { skills, aliasMap } = this.discoverWorkspace(workspace);
+    public listSkillsInWorkspace(source: string, workspace: SourceWorkspaceHandle, selection?: SkillScanSelection): ListSkillsSuccess | FailureResult {
+        const { skills, aliasMap, candidates } = this.discoverWorkspace(workspace, selection);
         if (skills.length === 0) {
             return {
                 ok: false,
@@ -79,6 +79,12 @@ export default class SkillDiscovery {
         }
 
         const catalog = this.skillCatalogBuilder.build(workspace.root, skills);
+        const selectedNames = selection?.requested
+            ? new Set(selection.requested.map(name => aliasMap.get(name.toLowerCase())?.toLowerCase()))
+            : null;
+        const selectedPaths = new Set(skills.map(skill => skill.path));
+        const additionalCandidates = candidates?.filter(candidate => !selectedPaths.has(candidate.path)
+            && (!selectedNames || selectedNames.has(candidate.name.toLowerCase())));
         const resolvedRef = workspace.resolved.ref
             ?? ((workspace.currentBranch && workspace.currentBranch !== 'HEAD')
                 ? workspace.currentBranch
@@ -88,6 +94,9 @@ export default class SkillDiscovery {
             ok: true,
             skills: catalog.skillNames,
             skillEntries: catalog.skillEntries,
+            ...(additionalCandidates?.length
+                ? { skillCandidates: this.skillCatalogBuilder.buildSkillEntries(workspace.root, additionalCandidates) }
+                : {}),
             sharedFileHashes: catalog.sharedFileHashes,
             managedSharedFileHashes: catalog.managedSharedFileHashes,
             aliasMap,
@@ -102,12 +111,12 @@ export default class SkillDiscovery {
         };
     }
 
-    public discoverWorkspace(workspace: SourceWorkspaceHandle): DiscoveredSkills {
-        return this.discover(workspace.root, workspace.resolved.subpath);
+    public discoverWorkspace(workspace: SourceWorkspaceHandle, selection?: SkillScanSelection): DiscoveredSkills {
+        return this.discover(workspace.root, workspace.resolved.subpath, selection);
     }
 
-    public discover(basePath: string, subpath: string | null): DiscoveredSkills {
-        return this.skillScanner.discover(basePath, subpath);
+    public discover(basePath: string, subpath: string | null, selection?: SkillScanSelection): DiscoveredSkills {
+        return this.skillScanner.discover(basePath, subpath, selection);
     }
 
     public createWorkspace(): SourceWorkspace {

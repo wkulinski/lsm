@@ -2,8 +2,9 @@ import path from 'node:path';
 
 import Helpers from '../shared/Helpers';
 import SkillDiscovery from '../source/SkillDiscovery';
+import SourcePathMapper from '../source/SourcePathMapper';
 import SkillInstaller from './SkillInstaller';
-import { extractSkillsRootPrefix, hasSymlinkInPath, isPathInside, relativeToSkillsRoot } from '../filesystem/PathUtils';
+import { hasSymlinkInPath, isPathInside } from '../filesystem/PathUtils';
 import AgentProjectResolver from '../agents/AgentProjectResolver';
 import type { AgentProjectSkillDirsResult, BackendCommandResult } from '../types';
 import type { SkillDirectoryFile } from '../types/discovery';
@@ -38,6 +39,7 @@ interface RemoveSkillEntriesInput {
 
 export default class SkillEntryInstaller {
     private readonly root: string;
+    private readonly sourcePaths = new SourcePathMapper();
 
     public constructor({ root }: SkillEntryInstallerConstructorOptions) {
         this.root = root;
@@ -63,13 +65,15 @@ export default class SkillEntryInstaller {
             };
         }
 
-        const sourceSkillsRoot = this.resolveSourceSkillsRootPrefix(normalizedEntries);
+        const sourceSkillsRoot = this.sourcePaths.resolveSkillsRootPrefix(normalizedEntries);
         if (!sourceSkillsRoot.ok) {
             return {
                 ok: false,
                 status: 1,
                 cmd: ['internal-install', source],
-                error: sourceSkillsRoot.error ?? 'Cannot infer source skills root from skill entries.',
+                error: sourceSkillsRoot.prefixes.length > 0
+                    ? `Multiple skills roots detected: ${sourceSkillsRoot.prefixes.join(', ')}`
+                    : 'Cannot infer source skills root from skill entries.',
             };
         }
 
@@ -92,8 +96,8 @@ export default class SkillEntryInstaller {
         try {
             dirsResult.dirs.forEach((agentSkillDir: string) => {
                 collected.directories.forEach((directoryEntry: CollectedSkillDirectoryEntry) => {
-                    const sourceSkillsRootPrefix = sourceSkillsRoot.prefix ?? '';
-                    const relativePath = relativeToSkillsRoot(directoryEntry.sourcePath, sourceSkillsRootPrefix);
+                    const sourceSkillsRootPrefix = sourceSkillsRoot.prefix;
+                    const relativePath = this.sourcePaths.skillDirectoryName(directoryEntry.sourcePath, sourceSkillsRootPrefix);
                     if (!relativePath) {
                         Helpers.die(`Skill path does not match source skills root (${sourceSkillsRootPrefix}): ${directoryEntry.sourcePath}`);
                     }
@@ -144,12 +148,12 @@ export default class SkillEntryInstaller {
         try {
             dirsResult.dirs.forEach((agentSkillDir: string) => {
                 normalizedEntries.forEach((entry) => {
-                    const sourceSkillsRoot = extractSkillsRootPrefix(entry.sourcePath);
+                    const sourceSkillsRoot = this.sourcePaths.extractSkillsRootPrefix(entry.sourcePath);
                     if (!sourceSkillsRoot) {
                         Helpers.die(`Cannot infer source skills root from skill path: ${entry.sourcePath}`);
                     }
 
-                    const relativePath = relativeToSkillsRoot(entry.sourcePath, sourceSkillsRoot);
+                    const relativePath = this.sourcePaths.skillDirectoryName(entry.sourcePath, sourceSkillsRoot);
                     if (!relativePath) {
                         Helpers.die(`Skill path does not match source skills root (${sourceSkillsRoot}): ${entry.sourcePath}`);
                     }
@@ -205,23 +209,6 @@ export default class SkillEntryInstaller {
         });
 
         return [...byPath.values()].sort((a, b) => a.sourcePath.localeCompare(b.sourcePath));
-    }
-
-    private resolveSourceSkillsRootPrefix(skillEntries: { sourcePath?: string }[]): { ok: boolean; error?: string; prefix?: string } {
-        const prefixes = Helpers.sortUniq(
-            (Array.isArray(skillEntries) ? skillEntries : [])
-                .map(entry => extractSkillsRootPrefix(entry.sourcePath))
-                .filter((value): value is string => Boolean(value)),
-        );
-
-        if (prefixes.length === 0) {
-            return { ok: false, error: 'Cannot infer source skills root from skill entries.' };
-        }
-        if (prefixes.length > 1) {
-            return { ok: false, error: `Multiple skills roots detected: ${prefixes.join(', ')}` };
-        }
-
-        return { ok: true, prefix: prefixes[0] };
     }
 
     private createFailure(cmd: string[], error: unknown): BackendCommandResult {

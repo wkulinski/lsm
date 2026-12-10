@@ -191,16 +191,63 @@ shared_files:
 | `shared_files` | no | List of files shared with other skills (see below). |
 | `metadata.internal` | no | When `true` the skill is hidden and never installed. |
 
+### Installed skill directories
+
+The existing manifest works for sources that group skills. This example
+selects `grilling` from a source that stores it in
+`skills/productivity/grilling`.
+
+```json
+{
+    "schemaVersion": 2,
+    "agents": ["codex", "claude-code"],
+    "sources": [
+        { "source": "owner/grouped-skills", "skills": ["grilling"] }
+    ]
+}
+```
+
+`lsm sync --update` installs the complete skill tree at
+`.agents/skills/grilling` and `.claude/skills/grilling`. Each installation uses
+the upstream directory basename. The lock records the full
+`skills/productivity/grilling` path and the resolved commit. Locked `lsm sync`
+uses that commit and keeps the same local destinations. `lsm publish` sends
+edits to the recorded upstream directory.
+
+If two selected skills resolve to the same directory, sync reports the local
+path and both upstream origins before modifying the installation or lock.
+Rename one upstream directory or deselect one skill. Grouping directories left
+by an earlier nested installation are unmanaged. Remove them manually when you
+no longer need them. A successful `lsm sync --update` records the flat layout
+in the lock. When an older lock leaves the location of a removed grouped skill
+ambiguous, sync stops before modifying the installation. Inspect the reported
+locations and move any copies you want to keep outside the agent skills root
+before retrying.
+
+Publish checks local directory ownership across all sources in the lock. It
+also rejects overlapping upstream skill directories and removal of files that
+retained skills still declare as shared.
+
+Relative links within the skill directory keep working. Links that leave it
+are resolved from its new location and may need updating in the source.
+
 ### Shared files
 
-`shared_files` lists files that the skill needs but that live outside its own
-directory, such as common references. Paths are relative to the `skills/`
+`shared_files` lists files that the skill needs, such as common references.
+Paths are relative to the `skills/`
 directory, must point to regular files that exist, and must not contain `..`,
-be absolute, or pass through a symbolic link. Each file is copied to the same
-relative path in every selected agent's skills directory (for the example:
-`.agents/skills/_shared/hello-lsm.txt`). Several skills of the same source can
-share one file. A path can belong to only one source: if two sources declare the
-same shared path, `sync` stops with an ownership conflict.
+be absolute, or pass through a symbolic link. Each file keeps that relative
+path in every selected agent's skills directory, such as
+`.agents/skills/_shared/hello-lsm.txt`. A file shipped inside a grouped skill
+and also declared as shared can have two local copies. Publish accepts edits to
+one copy or matching edits to both, and reports conflicting edits before staging.
+
+Several skills from the same source can share one file. A shared file may
+land inside an installed skill directory only when it is also that skill's
+member from the same upstream path and source. An overlap from a different
+source inside a direct-child skill directory, which earlier versions accepted,
+now stops both locked sync and update before writes. Rename the shared path or
+deselect one of the skills to resolve the conflict.
 
 ## Subagents
 

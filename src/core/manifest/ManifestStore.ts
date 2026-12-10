@@ -28,7 +28,7 @@ export default class ManifestStore {
         this.lockPath = lockPath;
     }
 
-    public ensureFiles(): string[] {
+    public ensureFiles({ deferLock = false }: { deferLock?: boolean } = {}): string[] {
         const created: string[] = [];
         this.assertSafePath(this.manifestPath);
         this.assertSafePath(this.lockPath);
@@ -39,7 +39,7 @@ export default class ManifestStore {
             created.push(this.manifestPath);
         }
 
-        if (!fs.existsSync(this.lockPath)) {
+        if ((!deferLock || created.length > 0) && !fs.existsSync(this.lockPath)) {
             this.ensureDirForFile(this.lockPath);
             this.writeJson(this.lockPath, {
                 schemaVersion: LOCK_SCHEMA_VERSION,
@@ -88,11 +88,13 @@ export default class ManifestStore {
         return lockManagedSkills(lockSources);
     }
 
-    public writeLock({ agents, subagents = [], sources }: { agents: string[]; subagents?: string[]; sources: { [key: string]: LockSourceMeta } }): void {
+    public writeLock({ agents, subagents = [], sources, skillLayout }: Omit<LockData, 'schemaVersion'>): void {
         const normalizedSources = new LockNormalizer({ lockFileName: path.basename(this.lockPath) }).toV6Sources(sources);
+        this.ensureDirForFile(this.lockPath);
         this.writeJson(this.lockPath, {
             schemaVersion: LOCK_SCHEMA_VERSION,
             generatedAt: new Date().toISOString(),
+            ...(skillLayout ? { skillLayout } : {}),
             agents: Helpers.sortUniq(agents),
             subagents: Helpers.sortUniq(subagents),
             sources: normalizedSources,

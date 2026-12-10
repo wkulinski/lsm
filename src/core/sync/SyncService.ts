@@ -4,7 +4,6 @@ import SyncLockValidator from './SyncLockValidator';
 import type {
     DiscoveredSources,
     LockData,
-    LockSourceMeta,
     ManagerErrorResult,
     ManagerEvent,
     ManagerHeader,
@@ -28,7 +27,7 @@ export interface SyncServiceOperations {
         discovered: DiscoveredSources;
         missingRequested: { source: string; skill: string }[];
     };
-    assertNoConflicts(discovered: DiscoveredSources): void;
+    assertNoConflicts(discovered: DiscoveredSources, manifest: ManifestData): void;
     planRemovals(input: { lock: LockData; manifest: ManifestData; discovered: DiscoveredSources }): SyncPlan;
     collectLocalChangeConflicts(input: {
         manifest: ManifestData;
@@ -42,12 +41,12 @@ export interface SyncServiceOperations {
         lock: LockData;
         discovered: DiscoveredSources;
     }): SharedSyncResult;
-    syncSubagentsPhase?(input: { lock: LockData; discovered: DiscoveredSources; force?: boolean }): SubagentSyncResult;
-    removePhase(plan: SyncPlan): SyncRemovalSummary;
+    syncSubagentsPhase?(input: { lock: LockData; manifest: ManifestData; discovered: DiscoveredSources; force?: boolean }): SubagentSyncResult;
+    removePhase(plan: SyncPlan, input: { lock: LockData; manifest: ManifestData; discovered: DiscoveredSources }): SyncRemovalSummary;
 }
 
 export interface SyncServiceManifestStore {
-    writeLock(input: { agents: string[]; subagents?: string[]; sources: { [key: string]: LockSourceMeta } }): void;
+    writeLock(input: Omit<LockData, 'schemaVersion'>): void;
 }
 
 export interface SyncServiceRuntime {
@@ -101,7 +100,7 @@ export default class SyncService {
                     header: runtime.header,
                 };
             }
-            runtime.sync.assertNoConflicts(discovery.discovered);
+            runtime.sync.assertNoConflicts(discovery.discovered, runtime.manifest);
 
             const discoveredLockError = this.validateDiscoveredLock(runtime, discovery.discovered, isUpdate);
             if (discoveredLockError) {
@@ -206,11 +205,12 @@ export default class SyncService {
         }
 
         report?.({ type: 'sync-remove-start', plan });
-        const removal = runtime.sync.removePhase(plan);
+        const removal = runtime.sync.removePhase(plan, { lock: runtime.lock, manifest: runtime.manifest, discovered });
         const shouldFail = missingRequested.length > 0;
         const lockWritten = isUpdate && !shouldFail;
         if (lockWritten) {
             runtime.manifestStore.writeLock({
+                skillLayout: 'flat',
                 agents: runtime.manifest.agents,
                 subagents: runtime.manifest.subagents ?? [],
                 sources: lockSourcesFromDiscovered(
@@ -263,7 +263,7 @@ export default class SyncService {
         discovered: DiscoveredSources;
         report?: SyncServiceReporter;
     }): SharedSyncResult {
-        if (runtime.manifest.agents.length === 0) {
+        if (runtime.manifest.agents.length === 0 && runtime.lock.agents.length === 0) {
             return this.emptySharedResult();
         }
 
@@ -281,7 +281,7 @@ export default class SyncService {
         force: boolean;
         report?: SyncServiceReporter;
     }): SubagentSyncResult {
-        if ((runtime.manifest.subagents ?? []).length === 0) {
+        if ((runtime.manifest.subagents ?? []).length === 0 && (runtime.lock.subagents ?? []).length === 0) {
             return this.emptySubagentResult();
         }
 
@@ -294,7 +294,7 @@ export default class SyncService {
                 selected: meta.subagents?.length ?? 0,
             });
         });
-        const result = runtime.sync.syncSubagentsPhase?.({ lock: runtime.lock, discovered, force }) ?? {
+        const result = runtime.sync.syncSubagentsPhase?.({ lock: runtime.lock, manifest: runtime.manifest, discovered, force }) ?? {
             subagentFailed: true,
             sources: Object.keys(discovered).length,
             detected: 0,

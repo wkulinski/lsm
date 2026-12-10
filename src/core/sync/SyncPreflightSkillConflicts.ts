@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { hasSymlinkInPath } from '../filesystem/PathUtils';
 import Helpers from '../shared/Helpers';
 import Hashing, { type DirectoryFileHash, type DirectoryHash } from '../shared/Hashing';
 import SyncPathMapper from './SyncPathMapper';
@@ -11,9 +12,11 @@ import type {
 } from '../types';
 
 export default class SyncPreflightSkillConflicts {
+    private readonly root: string;
     private readonly pathMapper: SyncPathMapper;
 
     public constructor({ backend, pathMapper }: { backend: BackendLike; pathMapper?: SyncPathMapper }) {
+        this.root = backend.root;
         this.pathMapper = pathMapper ?? new SyncPathMapper({ backend });
     }
 
@@ -23,8 +26,6 @@ export default class SyncPreflightSkillConflicts {
         targetEntry,
         agentSkillDir,
         relativePath,
-        removedSkills,
-        currentDirSet,
         oldManagedPathSet,
         conflictSet,
     }: {
@@ -33,8 +34,6 @@ export default class SyncPreflightSkillConflicts {
         targetEntry?: SkillEntry;
         agentSkillDir: string;
         relativePath: string;
-        removedSkills: Set<string>;
-        currentDirSet: Set<string>;
         oldManagedPathSet: Set<string>;
         conflictSet: SyncPreflightConflictSet;
     }): void {
@@ -45,15 +44,34 @@ export default class SyncPreflightSkillConflicts {
 
         const localSkillDirRelative = this.pathMapper.toProjectRelativePath(localSkillDir);
         oldManagedPathSet.add(localSkillDirRelative);
+        const baselineHash = this.normalizeSkillBaselineHash(entry.hash);
+        baselineHash?.files.forEach(file => oldManagedPathSet.add(`${localSkillDirRelative}/${file.path}`));
 
-        if (!fs.existsSync(localSkillDir) || !fs.statSync(localSkillDir).isDirectory()) {
+        if (hasSymlinkInPath(localSkillDir, this.root)) {
+            throw new Error(`Managed skill destination contains a symbolic link or invalid parent: ${localSkillDirRelative}`);
+        }
+
+        if (!fs.existsSync(localSkillDir)) {
             return;
         }
 
-        const operation = removedSkills.has(entry.name.toLowerCase()) || !currentDirSet.has(agentSkillDir)
-            ? 'delete'
-            : 'overwrite';
-        const baselineHash = this.normalizeSkillBaselineHash(entry.hash);
+        const operation = targetEntry ? 'overwrite' : 'delete';
+        if (!fs.statSync(localSkillDir).isDirectory()) {
+            conflictSet.add({ path: localSkillDirRelative, reason: 'modified-managed', operation, scope: 'skill', source, skill: entry.name });
+            return;
+        }
+
+        // Directory hashes omit symlinks and special files. Guard them before replacing a tree.
+        this.collectNonRegularFiles(localSkillDir).forEach((file) => {
+            conflictSet.add({
+                path: this.pathMapper.toProjectRelativePath(file),
+                reason: 'modified-managed',
+                operation,
+                scope: 'skill-file',
+                source,
+                skill: entry.name,
+            });
+        });
         const currentHash = Hashing.hashDirectory(localSkillDir);
         const targetHash = this.normalizeSkillBaselineHash(targetEntry?.hash);
         if (!currentHash) {
@@ -104,6 +122,16 @@ export default class SyncPreflightSkillConflicts {
                 source,
                 skill: entry.name,
             });
+        });
+    }
+
+    private collectNonRegularFiles(directory: string): string[] {
+        return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+            const filePath = path.join(directory, entry.name);
+            if (entry.isDirectory()) {
+                return this.collectNonRegularFiles(filePath);
+            }
+            return entry.isFile() ? [] : [filePath];
         });
     }
 

@@ -2,8 +2,10 @@ import path from 'node:path';
 
 import AgentProjectResolver from '../agents/AgentProjectResolver';
 import SubagentRegistry from '../agents/SubagentRegistry';
-import { extractSkillsRootPrefix, relativeToSkillsRoot, toPosixPath } from '../filesystem/PathUtils';
+import { toPosixPath } from '../filesystem/PathUtils';
 import InstallationLockReader from '../manifest/InstallationLockReader';
+import SourcePathMapper from '../source/SourcePathMapper';
+import DestinationOwnership, { destinationConflict } from './DestinationOwnership';
 import InstallationError, { installationPath } from './InstallationError';
 
 export interface InstallationFile {
@@ -58,6 +60,8 @@ export default class InstallationInventory {
             throw new InstallationError({ code: 'invalid-lock', message: destinations.error });
         }
         const files = new Map<string, InstallationFile>();
+        const ownership = new DestinationOwnership();
+        const sourcePaths = new SourcePathMapper();
         const add = (file: InstallationFile): void => {
             installationPath(file.path);
             const existing = files.get(file.path);
@@ -70,7 +74,7 @@ export default class InstallationInventory {
                     || (existing.executable !== null && file.executable !== null && existing.executable !== file.executable)
                     || (skillSharedPair && !sameOrigin)
                     || existing.sources.some(previous => file.sources.some(current => previous.source !== current.source))) {
-                    throw new InstallationError({ code: 'ownership-conflict', path: file.path, message: 'Incompatible installation owners.' });
+                    throw destinationConflict(file.path, existing.sources[0], file.sources[0]);
                 }
                 const sources = new Map([...existing.sources, ...file.sources].map(entry => [JSON.stringify(entry), entry]));
                 files.set(file.path, {
@@ -94,12 +98,14 @@ export default class InstallationInventory {
                 }
                 const originPath = fromSubpath && meta.resolved.subpath ? `${meta.resolved.subpath}/${sourcePath}` : sourcePath;
                 installationPath(originPath);
+                if (file.kind !== 'skill') {
+                    ownership.addFile(file.path, { ...file, source, sourcePath: originPath });
+                }
                 add({ ...file, sources: [{ source, sourcePath: originPath, resolvedCommit }] });
             };
-            const roots = new Set(meta.skillEntries.map(entry => extractSkillsRootPrefix(entry.sourcePath)));
-            const skillRoot = roots.size === 1 ? [...roots][0] : null;
-            const mapSkillPath = (sourcePath: string): string[] => {
-                const relative = relativeToSkillsRoot(sourcePath, skillRoot);
+            const rootPrefix = sourcePaths.resolveSkillsRootPrefix(meta.skillEntries);
+            const skillRoot = rootPrefix.ok ? rootPrefix.prefix : null;
+            const mapPath = (relative: string | null, sourcePath: string): string[] => {
                 if (!relative) {
                     throw new InstallationError({ code: 'unsafe-path', path: sourcePath, message: 'Cannot map path to a unique source skills root.' });
                 }
@@ -114,7 +120,8 @@ export default class InstallationInventory {
                 if (!hash) {
                     throw new InstallationError({ code: 'invalid-lock', message: `Missing inventory skill hash: ${skill.name}` });
                 }
-                mapSkillPath(skill.sourcePath).forEach((directory) => {
+                mapPath(sourcePaths.skillDirectoryName(skill.sourcePath, skillRoot), skill.sourcePath).forEach((directory) => {
+                    ownership.addSkill(directory, { source, sourcePath: skill.sourcePath }, hash.files);
                     // Raw validation above guarantees a complete, internally consistent hash inventory.
                     hash.files.forEach((file) => {
                         addOwned({
@@ -171,7 +178,7 @@ export default class InstallationInventory {
                     kind: 'shared' as const,
                 };
                 if (skillOwners.length > 0 && destinations.dirs.length > 0) {
-                    mapSkillPath(entry.sourcePath).forEach((target) => {
+                    mapPath(sourcePaths.relativeToSkillsRoot(entry.sourcePath, skillRoot), entry.sourcePath).forEach((target) => {
                         addOwned({ ...shared, path: target, owners: skillOwners.map(owner) }, entry.sourcePath);
                     });
                 }
@@ -183,16 +190,7 @@ export default class InstallationInventory {
                 }
             });
         });
-        // A target cannot simultaneously be a file and an ancestor directory of another file.
-        files.forEach((file) => {
-            const parts = file.path.split('/');
-            for (let index = 1; index < parts.length; index += 1) {
-                const ancestor = parts.slice(0, index).join('/');
-                if (files.has(ancestor)) {
-                    throw new InstallationError({ code: 'ownership-conflict', path: file.path, message: `Installation file overlaps ancestor file: ${ancestor}` });
-                }
-            }
-        });
+        ownership.validate();
         return new InstallationInventory([...files.values()].sort((left, right) => InstallationInventory.compare(left.path, right.path)));
     }
 }

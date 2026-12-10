@@ -1,6 +1,6 @@
 {
     "schemaVersion": 6,
-    "generatedAt": "2026-12-04T13:38:05.670Z",
+    "generatedAt": "2026-12-09T18:00:02.735Z",
     "agents": [
         "claude-code",
         "codex"
@@ -11,7 +11,8 @@
     "sources": {
         "https://github.com/wkulinski/llm-skills": {
             "mode": "explicit",
-            "listedAt": "2026-12-04T13:37:59.456Z",
+            "subagentMode": "all",
+            "listedAt": "2026-12-09T17:59:57.460Z",
             "skillEntries": [
                 {
                     "name": "agent-cache-clear",
@@ -1803,7 +1804,7 @@
                 "resolvedRef": "master",
                 "resolvedCommit": "4ab55062186deda0a061f5197e4e9a6cef78c242",
                 "subpath": null,
-                "resolvedAt": "2026-12-04T13:37:59.443Z"
+                "resolvedAt": "2026-12-09T17:59:57.447Z"
             }
         }
     }

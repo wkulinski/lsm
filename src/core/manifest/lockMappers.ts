@@ -86,7 +86,7 @@ export function lockManagedSharedFilesBySource(
     return Object.fromEntries(
         Object.entries(normalizedSources).map(([source, meta]) => {
             const files = Helpers.sortUniq([
-                ...lockSharedFileHashes(meta).map((entry: FileHashEntry) => entry.path.trim()),
+                ...lockManagedSharedFileHashes(meta).map(entry => entry.path.trim()),
                 ...meta.skillEntries
                     .flatMap((entry: SkillEntry) => (Array.isArray(entry.sharedFiles) ? entry.sharedFiles : []))
                     .map((filePath: string) => filePath.trim()),
@@ -108,10 +108,11 @@ export function lockSharedFileHashes(meta: LockSourceMeta): FileHashEntry[] {
 
 export function lockManagedSharedFileHashes(meta: LockSourceMeta): ManagedFileHashEntry[] {
     if (Array.isArray(meta.sharedEntries)) {
-        return meta.sharedEntries.map(entry => ({
-            path: entry.targetPath,
-            hash: entry.hash,
-        }));
+        return meta.sharedEntries.filter(entry => entry.owners.length === 0 || entry.owners.some(owner => owner.startsWith('skill:')))
+            .map(entry => ({
+                path: entry.targetPath,
+                hash: entry.hash,
+            }));
     }
     return (meta.sharedFileHashes ?? []).map(entry => ({
         path: entry.path,

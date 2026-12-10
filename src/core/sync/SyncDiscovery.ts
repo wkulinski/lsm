@@ -15,6 +15,7 @@ import type {
 interface ListedSkillsResult {
     skills: string[];
     skillEntries: SkillEntry[];
+    skillCandidates?: SkillEntry[];
     sharedFileHashes: FileHashEntry[];
     managedSharedFileHashes?: ManagedFileHashEntry[];
     aliasMap: Map<string, string>;
@@ -53,62 +54,54 @@ export default class SyncDiscovery {
                 resolvedCommit,
                 lockedSubagentEntries,
             });
-            const available = listed.skills;
-            const aliasMap = listed.aliasMap;
-            const listedAt = listed.listedAt;
-            const skillEntries = listed.skillEntries;
-            const sharedFileHashes = listed.sharedFileHashes;
-            const managedSharedFileHashes = listed.managedSharedFileHashes;
-            const skillSharedFileHashes = manifest.agents.length > 0 ? sharedFileHashes : [];
-            const skillManagedSharedFileHashes = manifest.agents.length > 0 ? managedSharedFileHashes : [];
-            const resolved = listed.resolved;
-            const discoveredSubagents = listed.subagents;
-            const subagentSharedFiles = listed.subagentSharedFiles;
-            const plugins = listed.plugins;
-
-            if (skills !== null) {
-                const { desired, missing } = this.resolveDesiredSkills(skills, aliasMap);
-                const desiredUniq = Helpers.sortUniq(desired);
-                const desiredSet = new Set(desiredUniq.map(name => name.toLowerCase()));
-                const filteredSkillEntries = skillEntries.filter(entry => desiredSet.has(entry.name.toLowerCase()));
-                const filteredSharedFiles = new Set(
-                    filteredSkillEntries.flatMap(entry => Array.isArray(entry.sharedFiles) ? entry.sharedFiles : []),
-                );
-                missing.forEach(skill => missingRequested.push({ source, skill }));
-                discovered[source] = {
-                    mode: 'explicit',
-                    subagentMode,
-                    listedAt,
-                    skills: desiredUniq,
-                    skillEntries: filteredSkillEntries,
-                    sharedFileHashes: skillSharedFileHashes.filter(entry => filteredSharedFiles.has(entry.path)),
-                    managedSharedFileHashes: skillManagedSharedFileHashes?.filter(entry => filteredSharedFiles.has(entry.path)),
-                    subagents: discoveredSubagents,
-                    subagentSharedFiles,
-                    plugins,
-                    missingRequested: missing,
-                    resolved,
-                };
-                return;
-            }
-
+            const selected = this.selectSkills(listed, skills, manifest.agents.length > 0);
+            selected.missingRequested.forEach(skill => missingRequested.push({ source, skill }));
             discovered[source] = {
-                mode: 'all',
+                ...selected,
                 subagentMode,
-                listedAt,
-                skills: available,
-                skillEntries,
-                sharedFileHashes: skillSharedFileHashes,
-                managedSharedFileHashes: skillManagedSharedFileHashes,
-                subagents: discoveredSubagents,
-                subagentSharedFiles,
-                plugins,
-                missingRequested: [],
-                resolved,
+                listedAt: listed.listedAt,
+                subagents: listed.subagents,
+                subagentSharedFiles: listed.subagentSharedFiles,
+                plugins: listed.plugins,
+                resolved: listed.resolved,
             };
         });
 
         return { discovered, missingRequested };
+    }
+
+    private selectSkills(listed: ListedSkillsResult, selection: string[] | null, installSkills: boolean): Pick<
+        DiscoveredSources[string], 'mode' | 'skills' | 'skillEntries' | 'skillCandidates' | 'sharedFileHashes' | 'managedSharedFileHashes' | 'missingRequested'
+    > {
+        const sharedFileHashes = installSkills ? listed.sharedFileHashes : [];
+        const managedSharedFileHashes = installSkills ? listed.managedSharedFileHashes : [];
+        if (selection === null) {
+            return {
+                mode: 'all',
+                skills: listed.skills,
+                skillEntries: listed.skillEntries,
+                ...(listed.skillCandidates?.length ? { skillCandidates: listed.skillCandidates } : {}),
+                sharedFileHashes,
+                managedSharedFileHashes,
+                missingRequested: [],
+            };
+        }
+
+        const { desired, missing } = this.resolveDesiredSkills(selection, listed.aliasMap);
+        const skills = Helpers.sortUniq(desired);
+        const selectedNames = new Set(skills.map(name => name.toLowerCase()));
+        const skillEntries = listed.skillEntries.filter(entry => selectedNames.has(entry.name.toLowerCase()));
+        const candidates = listed.skillCandidates?.filter(entry => selectedNames.has(entry.name.toLowerCase()));
+        const sharedFiles = new Set(skillEntries.flatMap(entry => entry.sharedFiles));
+        return {
+            mode: 'explicit',
+            skills,
+            skillEntries,
+            ...(candidates?.length ? { skillCandidates: candidates } : {}),
+            sharedFileHashes: sharedFileHashes.filter(entry => sharedFiles.has(entry.path)),
+            managedSharedFileHashes: managedSharedFileHashes?.filter(entry => sharedFiles.has(entry.path)),
+            missingRequested: missing,
+        };
     }
 
     private listSkillsOrDie(source: string, skills: string[] | null, resolvedCommit: string | null): ListedSkillsResult {

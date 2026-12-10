@@ -17,6 +17,7 @@ interface SkillFrontmatter {
 export interface SkillContext {
     basePath: string;
     searchPath: string;
+    matchesName?: (name: string) => boolean;
 }
 
 export interface SharedFilesDeclarationInput extends SkillContext {
@@ -32,7 +33,7 @@ export default class SkillFrontmatterParser {
         this.includeInternal = includeInternal;
     }
 
-    public parseSkillMd(skillDir: string, { basePath, searchPath }: SkillContext): SkillDefinition | null {
+    public parseSkillMd(skillDir: string, { basePath, searchPath, matchesName }: SkillContext): SkillDefinition | null {
         if (hasSymlinkInPath(skillDir, basePath)) {
             return null;
         }
@@ -54,16 +55,21 @@ export default class SkillFrontmatterParser {
                 return null;
             }
 
+            const name = data.name.trim();
+            if (matchesName && !matchesName(name)) {
+                return null;
+            }
+
             const sharedFiles = this.normalizeSharedFilesDeclaration({
                 value: data.shared_files,
-                skillName: data.name.trim(),
+                skillName: name,
                 skillDir,
                 basePath,
                 searchPath,
             });
 
             return {
-                name: data.name.trim(),
+                name,
                 description: data.description.trim(),
                 path: skillDir,
                 sharedFiles,

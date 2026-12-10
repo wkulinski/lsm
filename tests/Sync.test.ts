@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 
 import Hashing from '../src/core/shared/Hashing';
 import Sync from '../src/core/sync/SyncAdapter';
+import { putRestoreFile } from './fixtures/installationRestore';
 import { createTempDir } from './helpers';
 import type {
     BackendLike,
@@ -19,14 +20,12 @@ import type {
 
 interface FakeBackend extends BackendLike {
     installed: Parameters<BackendLike['installSkillEntries']>[0][];
-    removed: Parameters<BackendLike['removeSkillEntries']>[0][];
 }
 
 interface FakeBackendOptions {
     root: string;
     agentSkillDirs: string[];
     sharedFiles?: Map<string, Buffer>;
-    removeResults?: ReturnType<BackendLike['removeSkillEntries']>[];
 }
 
 describe('Sync', () => {
@@ -241,163 +240,51 @@ describe('Sync', () => {
         }
     });
 
-    test('removes managed skills from agents removed from manifest', () => {
-        const tempDir = createTempDir();
-
+    test('prunes only locked files and leaves unexpected files in a retired skill directory', () => {
+        const root = createTempDir();
+        const agentSkillDir = path.join(root, '.agents/skills');
         try {
-            const backend = createFakeBackend({
-                root: tempDir,
-                agentSkillDirs: [path.join(tempDir, '.agents', 'skills')],
-            });
+            putRestoreFile(root, '.agents/skills/beta/SKILL.md', 'locked bytes');
+            const hash = Hashing.hashDirectory(path.join(agentSkillDir, 'beta'));
+            putRestoreFile(root, '.agents/skills/beta/local.txt', 'unmanaged addition');
             const sync = new Sync({
-                backend,
+                backend: createFakeBackend({ root, agentSkillDirs: [agentSkillDir] }),
                 manifestStore: createManifestStore(),
             });
+            const lock: LockData = {
+                schemaVersion: 6,
+                agents: ['codex', 'cursor'],
+                skillLayout: 'flat',
+                sources: {
+                    upstream: createLockSourceMeta({
+                        skillEntries: [createSkillEntry({ name: 'Beta', sourcePath: 'skills/group/beta', hash })],
+                    }),
+                },
+            };
+            const manifest: ManifestData = { agents: ['codex'], sources: [] };
+            const summary = sync.removePhase(createSyncPlan({ agentsRemoved: ['cursor'] }), { lock, manifest, discovered: {} });
 
-            expect(sync.removePhase(createSyncPlan({
-                agentsRemoved: ['cursor'],
-                oldManaged: ['Alpha', 'Beta'],
-                oldManagedEntries: [
-                    { name: 'Alpha', sourcePath: '.agents/skills/alpha' },
-                    { name: 'Beta', sourcePath: '.agents/skills/beta' },
-                ],
-            }))).toEqual({
-                removedFromRemovedAgents: 2,
-                prunedSkills: 0,
-                removedAgents: ['cursor'],
-                agentsUnion: ['codex', 'cursor'],
-                hadNothingToPrune: true,
-            });
-            expect(backend.removed).toEqual([{
-                agents: ['cursor'],
-                skillEntries: [
-                    { name: 'Alpha', sourcePath: '.agents/skills/alpha' },
-                    { name: 'Beta', sourcePath: '.agents/skills/beta' },
-                ],
-            }]);
-        }
-        finally {
-            fs.rmSync(tempDir, { recursive: true, force: true });
-        }
-    });
-
-    test('prunes removed managed skills from all relevant agents', () => {
-        const tempDir = createTempDir();
-
-        try {
-            const backend = createFakeBackend({
-                root: tempDir,
-                agentSkillDirs: [path.join(tempDir, '.agents', 'skills')],
-            });
-            const sync = new Sync({
-                backend,
-                manifestStore: createManifestStore(),
-            });
-
-            expect(sync.removePhase(createSyncPlan({
-                oldManaged: ['Alpha', 'Beta'],
-                oldManagedEntries: [
-                    { name: 'Alpha', sourcePath: '.agents/skills/alpha' },
-                    { name: 'Beta', sourcePath: '.agents/skills/beta' },
-                ],
-                skillsRemoved: ['Beta'],
-                skillsRemovedEntries: [
-                    { name: 'Beta', sourcePath: '.agents/skills/beta' },
-                ],
-            }))).toEqual({
-                removedFromRemovedAgents: 2,
+            expect(summary).toEqual({
+                removedFromRemovedAgents: 0,
                 prunedSkills: 1,
-                removedAgents: [],
+                removedAgents: ['cursor'],
                 agentsUnion: ['codex', 'cursor'],
                 hadNothingToPrune: false,
             });
-            expect(backend.removed).toEqual([{
-                agents: ['codex', 'cursor'],
-                skillEntries: [
-                    { name: 'Beta', sourcePath: '.agents/skills/beta' },
-                ],
-            }]);
+            expect(fs.readdirSync(path.join(agentSkillDir, 'beta'))).toEqual(['local.txt']);
         }
         finally {
-            fs.rmSync(tempDir, { recursive: true, force: true });
-        }
-    });
-
-    test('does not call backend when removal plan is empty', () => {
-        const tempDir = createTempDir();
-
-        try {
-            const backend = createFakeBackend({
-                root: tempDir,
-                agentSkillDirs: [path.join(tempDir, '.agents', 'skills')],
-            });
-            const sync = new Sync({
-                backend,
-                manifestStore: createManifestStore(),
-            });
-
-            expect(sync.removePhase(createSyncPlan())).toEqual({
-                removedFromRemovedAgents: 0,
-                prunedSkills: 0,
-                removedAgents: [],
-                agentsUnion: ['codex', 'cursor'],
-                hadNothingToPrune: true,
-            });
-            expect(backend.removed).toEqual([]);
-        }
-        finally {
-            fs.rmSync(tempDir, { recursive: true, force: true });
-        }
-    });
-
-    test('throws when backend fails while pruning removed managed skills', () => {
-        const tempDir = createTempDir();
-
-        try {
-            const backend = createFakeBackend({
-                root: tempDir,
-                agentSkillDirs: [path.join(tempDir, '.agents', 'skills')],
-                removeResults: [{
-                    ok: false,
-                    status: 1,
-                    cmd: ['fake-remove', 'Beta'],
-                    error: 'remove failed',
-                    details: 'backend details',
-                }],
-            });
-            const sync = new Sync({
-                backend,
-                manifestStore: createManifestStore(),
-            });
-
-            expect(() => sync.removePhase(createSyncPlan({
-                skillsRemoved: ['Beta'],
-                skillsRemovedEntries: [
-                    { name: 'Beta', sourcePath: '.agents/skills/beta' },
-                ],
-            }))).toThrow('Failed while pruning removed or missing skills.');
-            expect(backend.removed).toEqual([{
-                agents: ['codex', 'cursor'],
-                skillEntries: [
-                    { name: 'Beta', sourcePath: '.agents/skills/beta' },
-                ],
-            }]);
-        }
-        finally {
-            fs.rmSync(tempDir, { recursive: true, force: true });
+            fs.rmSync(root, { recursive: true, force: true });
         }
     });
 });
 
-function createFakeBackend({ root, agentSkillDirs, sharedFiles = new Map(), removeResults = [] }: FakeBackendOptions): FakeBackend {
+function createFakeBackend({ root, agentSkillDirs, sharedFiles = new Map() }: FakeBackendOptions): FakeBackend {
     const installed: FakeBackend['installed'] = [];
-    const removed: FakeBackend['removed'] = [];
-    const queuedRemoveResults = [...removeResults];
 
     return {
         root,
         installed,
-        removed,
         listSkills(): ReturnType<BackendLike['listSkills']> {
             return { ok: false, error: 'listSkills is not implemented in this test backend' };
         },
@@ -430,9 +317,8 @@ function createFakeBackend({ root, agentSkillDirs, sharedFiles = new Map(), remo
             installed.push(input);
             return { ok: true, status: 0, cmd: ['fake-install'] };
         },
-        removeSkillEntries(input: Parameters<BackendLike['removeSkillEntries']>[0]): ReturnType<BackendLike['removeSkillEntries']> {
-            removed.push(input);
-            return queuedRemoveResults.shift() ?? { ok: true, status: 0, cmd: ['fake-remove'] };
+        removeSkillEntries(): ReturnType<BackendLike['removeSkillEntries']> {
+            throw new Error('Unexpected directory removal.');
         },
     };
 }

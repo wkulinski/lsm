@@ -1,14 +1,36 @@
 import path from 'node:path';
 
+import { isPathInside } from '../filesystem/PathUtils';
 import SourcePathMapper from '../source/SourcePathMapper';
 import type {
+    LocalSkill,
     LockSourceMeta,
+    SkillDefinition,
     SkillEntry,
 } from '../types';
 import type { PublishErrorResult } from './PublishParameterResolver';
 
 export default class PublishPathMapper {
     private readonly sourcePathMapper = new SourcePathMapper();
+
+    public managedLocalDirectory(localSkillDir: string, entry: SkillEntry, sourceSkillsRoot?: string): string | null {
+        const name = this.sourcePathMapper.skillDirectoryName(entry.sourcePath, sourceSkillsRoot);
+        if (!name) {
+            return null;
+        }
+        const directory = path.resolve(localSkillDir, name);
+        return isPathInside(directory, localSkillDir) ? directory : null;
+    }
+
+    public mapLocalSkill(projectRoot: string, skill: SkillDefinition): LocalSkill {
+        return {
+            name: skill.name,
+            path: skill.path,
+            dirName: path.basename(skill.path),
+            sourcePath: this.normalizePosix(path.relative(projectRoot, skill.path)),
+            sharedFiles: skill.sharedFiles,
+        };
+    }
 
     public resolveManagedEntries(lockSource: LockSourceMeta): SkillEntry[] {
         if (!Array.isArray(lockSource.skillEntries)) {

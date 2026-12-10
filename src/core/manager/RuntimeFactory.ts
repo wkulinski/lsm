@@ -31,8 +31,8 @@ export default class RuntimeFactory {
         this.options = options;
     }
 
-    public createRuntime(): ManagerRuntime | ManagerTemplatesCreatedResult | ManagerErrorResult {
-        const manifestRuntimeResult = this.createManifestRuntime();
+    public createRuntime(options: { deferLock?: boolean } = {}): ManagerRuntime | ManagerTemplatesCreatedResult | ManagerErrorResult {
+        const manifestRuntimeResult = this.createManifestRuntime(options);
         if ('status' in manifestRuntimeResult) {
             return manifestRuntimeResult;
         }
@@ -63,7 +63,7 @@ export default class RuntimeFactory {
         }
     }
 
-    public createManifestRuntime(): ManifestRuntime | ManagerTemplatesCreatedResult | ManagerErrorResult {
+    public createManifestRuntime(options: { deferLock?: boolean } = {}): ManifestRuntime | ManagerTemplatesCreatedResult | ManagerErrorResult {
         const root = path.resolve(this.options.cwd ?? process.cwd());
         const manifestPath = resolveManifestPath(root, this.options.manifestPath);
         const lockPath = resolveLockPath(root, this.options.lockPath);
@@ -71,7 +71,7 @@ export default class RuntimeFactory {
         try {
             const manifestStore = new ManifestStore({ manifestPath, lockPath });
             const manifestExisted = fs.existsSync(manifestPath);
-            const createdTemplates = manifestStore.ensureFiles();
+            const createdTemplates = manifestStore.ensureFiles(options);
             const onlyLockWasCreated = manifestExisted
                 && createdTemplates.length === 1
                 && createdTemplates[0] === lockPath;

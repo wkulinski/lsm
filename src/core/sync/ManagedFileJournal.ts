@@ -9,6 +9,7 @@ import ManagedFileTransaction from './ManagedFileTransaction';
 export interface ManagedFileApplyPlan {
     writes: ManagedFile[];
     removals: string[];
+    preserveDirectories?: readonly string[];
 }
 
 interface BackupEntry {
@@ -28,6 +29,7 @@ export default class ManagedFileJournal {
     }
 
     public apply(plan: ManagedFileApplyPlan): void {
+        const preserved = new Set(plan.preserveDirectories?.map(directory => path.resolve(this.root, directory)));
         const journalRoot = fs.mkdtempSync(path.join(this.root, '.lsm-managed-journal-'));
         const backups: BackupEntry[] = [];
         const createdTargets: string[] = [];
@@ -84,7 +86,7 @@ export default class ManagedFileJournal {
                 const backupPath = path.join(journalRoot, `backup-${String(backupIndex++)}`);
                 fs.renameSync(targetPath, backupPath);
                 backups.push({ targetPath, backupPath });
-                this.cleanupEmptyParents(path.dirname(targetPath), removedDirectories);
+                this.cleanupEmptyParents(path.dirname(targetPath), removedDirectories, preserved);
             });
 
             temporaryDirectories.forEach((directory) => {
@@ -146,9 +148,9 @@ export default class ManagedFileJournal {
         missing.reverse().forEach(directory => createdDirectories.push(directory));
     }
 
-    private cleanupEmptyParents(startPath: string, removedDirectories: string[]): void {
+    private cleanupEmptyParents(startPath: string, removedDirectories: string[], preserved: ReadonlySet<string>): void {
         let currentPath = path.resolve(startPath);
-        while (isPathInside(currentPath, this.root) && currentPath !== this.root) {
+        while (isPathInside(currentPath, this.root) && currentPath !== this.root && !preserved.has(currentPath)) {
             if (!fs.existsSync(currentPath) || fs.readdirSync(currentPath).length > 0) {
                 break;
             }

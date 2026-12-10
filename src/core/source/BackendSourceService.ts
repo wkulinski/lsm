@@ -73,7 +73,7 @@ export default class BackendSourceService {
             source,
             { resolvedCommit, detectDefaultBranch: true },
             (workspace) => {
-                const listedSkills = discovery.listSkillsInWorkspace?.(source, workspace);
+                const listedSkills = discovery.listSkillsInWorkspace?.(source, workspace, { requested: skills });
                 const skillResult = listedSkills?.ok
                     ? listedSkills
                     : {

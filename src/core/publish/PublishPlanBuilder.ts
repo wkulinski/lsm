@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { isPathInside } from '../filesystem/PathUtils';
+import { hasSymlinkInPath, isPathInside } from '../filesystem/PathUtils';
+import SkillFrontmatterParser from '../source/SkillFrontmatterParser';
 import type {
     LocalSkill,
     LockData,
@@ -9,6 +10,7 @@ import type {
     SkillEntry,
 } from '../types';
 import PublishPathMapper from './PublishPathMapper';
+import PublishSharedCopies from './PublishSharedCopies';
 
 export interface PublishPlanBuilderManifestStore {
     lockManagedSkills(lockSources: { [key: string]: LockSourceMeta } | undefined): string[];
@@ -65,8 +67,9 @@ export default class PublishPlanBuilder {
     }
 
     public build({
-        localSkills, lock, lockSource, targetSource, newSkills, removeSkills,
+        localSkillDir, localSkills, lock, lockSource, targetSource, newSkills, removeSkills,
     }: {
+        localSkillDir: string;
         localSkills: Map<string, LocalSkill>;
         lock: LockData;
         lockSource: LockSourceMeta;
@@ -82,6 +85,7 @@ export default class PublishPlanBuilder {
         const removeRequestedSet = new Set(removeSkills.map((name: string) => name.toLowerCase()));
         const managedSourcePaths = new Set<string>();
         const selectedSkills = new Map<string, LocalSkill>();
+        const directories: DirectoryPublishItem[] = [];
         const skippedMissingManagedEntries: SkillEntry[] = [];
 
         const targetSourceSkillsRoot = this.pathMapper.resolveSourceSkillsRootPrefix(managedEntries);
@@ -94,18 +98,35 @@ export default class PublishPlanBuilder {
             };
         }
 
-        const localSourceSkillsRoot = this.pathMapper.resolveSourceSkillsRootPrefix(
-            [...new Map(
-                [...localSkills.values()].map(skill => [skill.sourcePath, { sourcePath: skill.sourcePath }]),
-            ).values()],
-        );
-        if (!localSourceSkillsRoot.ok) {
+        if (!isPathInside(localSkillDir, this.projectRoot) || hasSymlinkInPath(localSkillDir, this.projectRoot)) {
             return {
                 items: [],
                 deleteItems: [],
                 warnings,
-                errors: [`Cannot resolve local skills root: ${localSourceSkillsRoot.error}`],
+                errors: [`Unsafe local skills directory: ${localSkillDir}`],
             };
+        }
+        const localRootPrefix = this.pathMapper.normalizePosix(path.relative(this.projectRoot, localSkillDir));
+        const skillReader = new SkillFrontmatterParser({ includeInternal: true });
+
+        const managedDirectories = new Map<string, { source: string; sourcePath: string }>();
+        Object.entries(lock.sources).forEach(([source, meta]) => {
+            this.pathMapper.resolveManagedEntries(meta).forEach((entry) => {
+                const directory = this.pathMapper.managedLocalDirectory(localSkillDir, entry);
+                if (!directory) {
+                    return;
+                }
+                const previous = managedDirectories.get(directory);
+                if (previous && (previous.source !== source || previous.sourcePath !== entry.sourcePath)) {
+                    errors.push(
+                        `Managed destination collision at "${directory}": "${previous.source}" (${previous.sourcePath}) and "${source}" (${entry.sourcePath}).`,
+                    );
+                }
+                managedDirectories.set(directory, { source, sourcePath: entry.sourcePath });
+            });
+        });
+        if (errors.length > 0) {
+            return { items: [], deleteItems: [], warnings, errors };
         }
 
         removeSkills.forEach((requestedSkill: string) => {
@@ -115,15 +136,21 @@ export default class PublishPlanBuilder {
         });
 
         managedEntries.forEach((entry) => {
-            if (!this.pathMapper.relativeToSkillsRoot(entry.sourcePath, targetSourceSkillsRoot.prefix)) {
-                errors.push(`Managed skill "${entry.name}" resolves to the source skills root and cannot be published or removed.`);
+            const directory = this.pathMapper.managedLocalDirectory(localSkillDir, entry, targetSourceSkillsRoot.prefix);
+            if (!directory) {
+                errors.push(`Managed skill "${entry.name}" resolves to the source skills root or an unsafe path and cannot be published or removed.`);
                 return;
             }
             managedSourcePaths.add(entry.sourcePath);
-            const localSkill = localSkills.get(entry.name.toLowerCase());
+            const declaration = path.join(directory, 'SKILL.md');
+            if (hasSymlinkInPath(declaration, this.projectRoot)) {
+                errors.push(`Unsafe managed skill path for "${entry.name}": ${declaration}`);
+                return;
+            }
+            const present = fs.existsSync(declaration);
             const shouldRemove = removeRequestedSet.has(entry.name.toLowerCase());
             if (shouldRemove) {
-                if (localSkill) {
+                if (present) {
                     errors.push(`Skill "${entry.name}" is still present locally; remove it before using --remove-skill.`);
                     return;
                 }
@@ -137,7 +164,7 @@ export default class PublishPlanBuilder {
                 return;
             }
 
-            if (!localSkill) {
+            if (!present) {
                 warnings.push(
                     `Skill "${entry.name}" is managed but missing locally; skipping upstream deletion. `
                     + `Use --remove-skill "${entry.name}" and --confirm-deletes to remove it upstream.`,
@@ -146,12 +173,22 @@ export default class PublishPlanBuilder {
                 return;
             }
 
-            selectedSkills.set(localSkill.name.toLowerCase(), localSkill);
-            items.push({
+            const skill = fs.statSync(declaration).isFile()
+                ? skillReader.parseSkillMd(directory, { basePath: this.projectRoot, searchPath: localSkillDir })
+                : null;
+            if (!skill) {
+                errors.push(`Invalid local skill definition for "${entry.name}": ${declaration}`);
+                return;
+            }
+            const localSkill = this.pathMapper.mapLocalSkill(this.projectRoot, skill);
+            selectedSkills.set(localSkill.path, localSkill);
+            const item: DirectoryPublishItem = {
                 type: 'directory',
                 localPath: localSkill.path,
                 targetPath: entry.sourcePath,
-            });
+            };
+            items.push(item);
+            directories.push(item);
             items.push(...this.collectDeletedSkillFiles(entry, localSkill));
         });
 
@@ -173,16 +210,16 @@ export default class PublishPlanBuilder {
                 if (selected.has(localSkillKey)) {
                     return;
                 }
-                if (globallyManaged.has(localSkillKey)) {
-                    const owner = managedOwners.get(localSkillKey);
+                const owner = managedDirectories.get(localSkill.path)?.source ?? managedOwners.get(localSkillKey);
+                if (owner || globallyManaged.has(localSkillKey)) {
                     const ownerMsg = owner ? ` (already managed by source: ${owner})` : '';
                     errors.push(`Skill "${localSkill.name}" is not new${ownerMsg}.`);
                     return;
                 }
 
-                const relativeSkillPath = this.pathMapper.relativeToSkillsRoot(localSkill.sourcePath, localSourceSkillsRoot.prefix);
+                const relativeSkillPath = this.pathMapper.relativeToSkillsRoot(localSkill.sourcePath, localRootPrefix);
                 if (!relativeSkillPath) {
-                    errors.push(`Cannot map local skill "${localSkill.name}" under local skills root "${localSourceSkillsRoot.prefix}".`);
+                    errors.push(`Cannot map local skill "${localSkill.name}" under local skills root "${localRootPrefix}".`);
                     return;
                 }
 
@@ -194,7 +231,7 @@ export default class PublishPlanBuilder {
 
                 selected.add(localSkillKey);
                 managedSourcePaths.add(targetPath);
-                selectedSkills.set(localSkillKey, localSkill);
+                selectedSkills.set(localSkill.path, localSkill);
                 items.push({
                     type: 'directory',
                     localPath: localSkill.path,
@@ -204,17 +241,26 @@ export default class PublishPlanBuilder {
             });
         }
 
+        const upstreamDirectories = [...managedSourcePaths];
+        upstreamDirectories.forEach((directory) => {
+            const parent = upstreamDirectories.find(other => directory.startsWith(`${other}/`));
+            if (parent) {
+                errors.push(`Cannot publish overlapping skill directories "${parent}" and "${directory}".`);
+            }
+        });
+
         const selectedSharedFiles = new Set<string>();
         selectedSkills.forEach((localSkill) => {
             localSkill.sharedFiles.forEach((sharedFilePath: string) => selectedSharedFiles.add(sharedFilePath));
         });
 
-        const sharedFileOwners = this.pathMapper.resolveSharedFileOwners(lock.sources, localSourceSkillsRoot.prefix);
+        const copyResolver = new PublishSharedCopies({ directories, lockSource, schemaVersion: lock.schemaVersion });
+        const sharedFileOwners = this.pathMapper.resolveSharedFileOwners(lock.sources, localRootPrefix);
         const selectedSharedTargetPaths = new Set<string>();
         [...selectedSharedFiles].sort((a, b) => a.localeCompare(b)).forEach((localSharedFilePath) => {
-            const relativeSharedPath = this.pathMapper.relativeToSkillsRoot(localSharedFilePath, localSourceSkillsRoot.prefix);
+            const relativeSharedPath = this.pathMapper.relativeToSkillsRoot(localSharedFilePath, localRootPrefix);
             if (!relativeSharedPath) {
-                errors.push(`Cannot map shared file "${localSharedFilePath}" under local skills root "${localSourceSkillsRoot.prefix}".`);
+                errors.push(`Cannot map shared file "${localSharedFilePath}" under local skills root "${localRootPrefix}".`);
                 return;
             }
 
@@ -230,6 +276,10 @@ export default class PublishPlanBuilder {
                 errors.push(`Shared file path escapes project root: ${localSharedFilePath}`);
                 return;
             }
+            if (hasSymlinkInPath(localPath, this.projectRoot)) {
+                errors.push(`Shared file "${localSharedFilePath}" contains a symbolic link or invalid parent.`);
+                return;
+            }
             if (!fs.existsSync(localPath)) {
                 errors.push(`Shared file "${localSharedFilePath}" does not exist locally.`);
                 return;
@@ -240,21 +290,39 @@ export default class PublishPlanBuilder {
             }
 
             selectedSharedTargetPaths.add(targetSharedPath);
-            items.push({
-                type: 'file',
-                localPath,
-                targetPath: targetSharedPath,
-                isSharedFile: true,
-            });
+            const sharedCopy = copyResolver.resolve(localPath, targetSharedPath);
+            if (sharedCopy.error) {
+                errors.push(sharedCopy.error);
+            }
+            else if (sharedCopy.useShared) {
+                items.push({ type: 'file', localPath, targetPath: targetSharedPath, isSharedFile: true });
+            }
         });
 
-        const protectedSharedPaths = new Set<string>(
-            skippedMissingManagedEntries.flatMap(entry => entry.sharedFiles),
-        );
+        const sharedDependents = new Map<string, Set<string>>();
+        const recordDependency = (target: string, name: string): void => {
+            const dependents = sharedDependents.get(target) ?? new Set<string>();
+            dependents.add(name);
+            sharedDependents.set(target, dependents);
+        };
+        selectedSkills.forEach((skill) => {
+            skill.sharedFiles.forEach((file) => {
+                const relative = this.pathMapper.relativeToSkillsRoot(file, localRootPrefix);
+                if (relative) {
+                    recordDependency(path.posix.join(targetSourceSkillsRoot.prefix, relative), skill.name);
+                }
+            });
+        });
+        skippedMissingManagedEntries.forEach((entry) => {
+            entry.sharedFiles.forEach((file) => {
+                recordDependency(file, entry.name);
+            });
+        });
+        const protectedSharedPaths = new Set(skippedMissingManagedEntries.flatMap(entry => entry.sharedFiles));
         const warnedProtectedSharedPaths = new Set<string>();
         const previouslyManagedSharedFiles = this.pathMapper.collectSharedFilesFromSkillEntries(lockSource.skillEntries);
         previouslyManagedSharedFiles.forEach((targetSharedPath) => {
-            if (selectedSharedTargetPaths.has(targetSharedPath)) {
+            if (selectedSharedTargetPaths.has(targetSharedPath) || copyResolver.hasSkillCopy(targetSharedPath)) {
                 return;
             }
             if (protectedSharedPaths.has(targetSharedPath)) {
@@ -276,8 +344,21 @@ export default class PublishPlanBuilder {
             });
         });
 
-        const deleteItems = items.filter((item): item is DeletePublishItem => item.type === 'delete');
-        return { items, deleteItems, warnings, errors };
+        const deduplicated = items.filter(item => item.type !== 'delete' || item.deleteKind !== 'file' || !selectedSharedTargetPaths.has(item.targetPath));
+        const deleteItems = deduplicated.filter((item): item is DeletePublishItem => item.type === 'delete');
+        deleteItems.forEach((item) => {
+            sharedDependents.forEach((dependents, sharedPath) => {
+                const deletesDependency = item.deleteKind === 'directory'
+                    ? sharedPath === item.targetPath || sharedPath.startsWith(`${item.targetPath}/`)
+                    : sharedPath === item.targetPath;
+                if (deletesDependency) {
+                    const names = [...dependents].sort().map(name => `"${name}"`).join(', ');
+                    const removal = item.deleteKind === 'directory' ? `skill "${item.skillName ?? item.targetPath}"` : `file "${item.targetPath}"`;
+                    errors.push(`Cannot remove ${removal} while the shared file "${sharedPath}" is declared by ${names}.`);
+                }
+            });
+        });
+        return { items: deduplicated, deleteItems, warnings, errors };
     }
 
     private collectDeletedSkillFiles(entry: SkillEntry, localSkill: LocalSkill): DeletePublishItem[] {
