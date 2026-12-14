@@ -2,7 +2,7 @@
 
 Task-oriented instructions for working with LSM. File formats are in the
 [Configuration reference](configuration.md); error messages and recovery steps
-are in [Troubleshooting](troubleshooting.md). Run `lsm sync --help` or
+are in [Troubleshooting](troubleshooting.md). Run `lsm sync --help`, `lsm list --help` or
 `lsm publish --help` for the full option list.
 
 ## Requirements
@@ -12,6 +12,29 @@ are in [Troubleshooting](troubleshooting.md). Run `lsm sync --help` or
   credentials.
 - For `publish`: permission to push a branch to the source repository. Creating
   a pull request automatically also needs the GitHub CLI (`gh`), authenticated.
+
+## List managed skills
+
+Run `lsm list` in the project root for one skill name per line. Text output
+displays carriage returns and line feeds inside names as `\r` and `\n`.
+Use `lsm list --json` in scripts to preserve the original names.
+For example, a project with two managed skills
+prints the following JSON array.
+
+```json
+["code-review","qa-run"]
+```
+
+The list contains unique, sorted skill names from all configured sources.
+For `skills: true`, it includes the selection recorded in the lock. LSM reads
+`skills.json` and `skills.lock.json` offline, without writing files or scanning
+installed directories. A missing installation still appears in the list.
+Local additions, subagents and plugins are excluded.
+
+Use `--manifest <path>` and `--lock <path>` to override either file path.
+The command requires a matching manifest and lock (lock schema 5 or 6).
+A valid empty selection prints `[]` in JSON mode. Missing, invalid or
+inconsistent inputs produce an error on stderr, no stdout and exit code 1.
 
 ## The two sync modes
 

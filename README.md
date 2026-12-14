@@ -22,6 +22,8 @@ registry: a "source" is simply a GitHub repository, or a directory in one.
 Commit the manifest and the lock to share one set of skills with a team; see
 [Set up for a team](docs/usage.md#set-up-for-a-team).
 
+See [List managed skills](docs/usage.md#list-managed-skills) for offline inventory with `lsm list --json`.
+
 ## Quick start
 
 You need [Node.js](https://nodejs.org/) 20 or newer and `git`.

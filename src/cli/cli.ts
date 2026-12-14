@@ -1,6 +1,7 @@
 import packageJson from '../../package.json' with { type: 'json' };
 import { Command, CommanderError } from 'commander';
 
+import { runListCommand, type ListCommandOptions } from './commands/listCommand';
 import { runPublishCommand, type PublishCommandOptions } from './commands/publishCommand';
 import { runSyncCommand, type SyncCommandOptions } from './commands/syncCommand';
 
@@ -25,6 +26,17 @@ export async function runCli(argv: string[]): Promise<number> {
         .option('--force', 'Continue despite local change conflicts')
         .action(async (options: SyncCommandOptions) => {
             exitCode = await runSyncCommand(options);
+        })
+    ;
+
+    program
+        .command('list')
+        .description('List managed skill names from the local manifest and lock')
+        .option('--manifest <path>', 'Path to skills manifest')
+        .option('--lock <path>', 'Path to skills lock')
+        .option('--json', 'Print a JSON array of skill names')
+        .action((options: ListCommandOptions) => {
+            exitCode = runListCommand(options);
         })
     ;
 
