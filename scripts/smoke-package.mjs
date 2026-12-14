@@ -180,6 +180,11 @@ function checkExampleInstall(wrapper, workDir, env) {
     step('sync --update installs the example skill and its shared file');
 
     const lockBefore = fs.readFileSync(lockPath, 'utf8');
+    const listed = runChecked(process.execPath, [wrapper, 'list', '--json'], { cwd: workspace, env }).stdout;
+    assert.deepEqual(JSON.parse(listed), ['hello-lsm']);
+    assert.equal(fs.readFileSync(lockPath, 'utf8'), lockBefore, 'list changed skills.lock.json');
+    step('list --json reports the managed skill from the generated lock');
+
     const source = JSON.parse(lockBefore).sources[exampleSourceUrl];
     const lockedSkill = source.skillEntries.find(entry => entry.name === 'hello-lsm');
     assert.ok(lockedSkill?.hash.files.some(file => file.path === 'SKILL.md'), 'SKILL.md is missing from the locked skill tree');
