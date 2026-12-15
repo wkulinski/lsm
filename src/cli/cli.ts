@@ -35,6 +35,7 @@ export async function runCli(argv: string[]): Promise<number> {
         .option('--manifest <path>', 'Path to skills manifest')
         .option('--lock <path>', 'Path to skills lock')
         .option('--json', 'Print a JSON array of skill names')
+        .option('--paths', 'Include expected project-relative SKILL.md paths (requires --json)')
         .action((options: ListCommandOptions) => {
             exitCode = runListCommand(options);
         })

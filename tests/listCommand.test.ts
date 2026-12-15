@@ -73,6 +73,33 @@ describe('lsm list', () => {
         expect(fs.readdirSync(root).sort()).toEqual(['skills.json', 'skills.lock.json']);
     });
 
+    test('maps declared names to flat install paths across agents without scanning local copies', async () => {
+        const targets = ['codex', 'claude-code'];
+        const source = lockedSource('all', ['qa-run']);
+        source.skillEntries[0].sourcePath = 'skills/tools/review';
+        writeJson(path.join(root, 'skills.json'), { ...manifest, agents: targets });
+        writeJson(path.join(root, 'skills.lock.json'), {
+            ...lock, agents: targets, sources: { ...lock.sources, 'org/second': source },
+        });
+        const extra = path.join(root, '.agents/skills/private-copy');
+        fs.mkdirSync(extra, { recursive: true });
+        fs.writeFileSync(path.join(extra, 'SKILL.md'), '---\nname: qa-run\n---\n');
+
+        expect(await main(['list', '--json', '--paths'])).toBe(0);
+        expect(JSON.parse(stdout)).toEqual([
+            { name: 'qa-run', paths: ['.agents/skills/review/SKILL.md', '.claude/skills/review/SKILL.md'] },
+            { name: 'zulu', paths: ['.agents/skills/zulu/SKILL.md', '.claude/skills/zulu/SKILL.md'] },
+        ]);
+        expect(stderr).toBe('');
+        expect(fs.readdirSync(path.join(root, '.agents/skills'))).toEqual(['private-copy']);
+    });
+
+    test('rejects paths without JSON before loading the project', async () => {
+        expect(await main(['list', '--paths'])).toBe(1);
+        expect(stderr).toContain('--paths requires --json');
+        expect(stdout).toBe('');
+    });
+
     test('prints one name per line with custom configuration paths', async () => {
         writeJson(path.join(root, 'manifest.json'), manifest);
         writeJson(path.join(root, 'lock.json'), lock);
