@@ -26,7 +26,15 @@ export interface InstallationFile {
 export default class InstallationInventory {
     public readonly files: readonly InstallationFile[];
 
-    private constructor(files: InstallationFile[]) {
+    private readonly definitionPaths: ReadonlyMap<string, readonly string[]>;
+
+    public skillPaths(name: string): readonly string[] {
+        return this.definitionPaths.get(name) ?? [];
+    }
+
+    private constructor(files: InstallationFile[], definitions: Map<string, string[]>) {
+        definitions.forEach(paths => Object.freeze(paths.sort()));
+        this.definitionPaths = definitions;
         this.files = Object.freeze(files.map(file => Object.freeze({
             ...file,
             owners: Object.freeze([...file.owners].sort()),
@@ -60,6 +68,7 @@ export default class InstallationInventory {
             throw new InstallationError({ code: 'invalid-lock', message: destinations.error });
         }
         const files = new Map<string, InstallationFile>();
+        const definitions = new Map<string, string[]>();
         const ownership = new DestinationOwnership();
         const sourcePaths = new SourcePathMapper();
         const add = (file: InstallationFile): void => {
@@ -122,6 +131,9 @@ export default class InstallationInventory {
                 }
                 mapPath(sourcePaths.skillDirectoryName(skill.sourcePath, skillRoot), skill.sourcePath).forEach((directory) => {
                     ownership.addSkill(directory, { source, sourcePath: skill.sourcePath }, hash.files);
+                    const paths = definitions.get(skill.name) ?? [];
+                    paths.push(`${directory}/SKILL.md`);
+                    definitions.set(skill.name, paths);
                     // Raw validation above guarantees a complete, internally consistent hash inventory.
                     hash.files.forEach((file) => {
                         addOwned({
@@ -191,6 +203,6 @@ export default class InstallationInventory {
             });
         });
         ownership.validate();
-        return new InstallationInventory([...files.values()].sort((left, right) => InstallationInventory.compare(left.path, right.path)));
+        return new InstallationInventory([...files.values()].sort((left, right) => InstallationInventory.compare(left.path, right.path)), definitions);
     }
 }

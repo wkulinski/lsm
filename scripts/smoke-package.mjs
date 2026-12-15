@@ -182,6 +182,8 @@ function checkExampleInstall(wrapper, workDir, env) {
     const lockBefore = fs.readFileSync(lockPath, 'utf8');
     const listed = runChecked(process.execPath, [wrapper, 'list', '--json'], { cwd: workspace, env }).stdout;
     assert.deepEqual(JSON.parse(listed), ['hello-lsm']);
+    const definitions = runChecked(process.execPath, [wrapper, 'list', '--json', '--paths'], { cwd: workspace, env }).stdout;
+    assert.deepEqual(JSON.parse(definitions), [{ name: 'hello-lsm', paths: ['.agents/skills/hello-lsm/SKILL.md'] }]);
     assert.equal(fs.readFileSync(lockPath, 'utf8'), lockBefore, 'list changed skills.lock.json');
     step('list --json reports the managed skill from the generated lock');
 

@@ -31,6 +31,21 @@ For `skills: true`, it includes the selection recorded in the lock. LSM reads
 installed directories. A missing installation still appears in the list.
 Local additions, subagents and plugins are excluded.
 
+Use `lsm list --json --paths` to match local definitions to managed skills.
+Each item includes the configured name and a sorted array of expected
+project-relative definition paths across agent destinations. For example,
+the directory can differ from the skill name.
+
+```json
+[{"name":"qa-run","paths":[".agents/skills/review/SKILL.md"]}]
+```
+
+The paths come from the locked installation layout. They do not prove that
+a file exists or that its contents match the lock. Match both the exact path
+and the name before using a local definition. An empty `paths` array means
+there is no configured skill destination. Invalid or conflicting installation
+paths fail the command. The `--paths` flag requires `--json`.
+
 Use `--manifest <path>` and `--lock <path>` to override either file path.
 The command requires a matching manifest and lock (lock schema 5 or 6).
 A valid empty selection prints `[]` in JSON mode. Missing, invalid or
